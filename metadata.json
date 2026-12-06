@@ -1,6 +1,0 @@
-{
-  "name": "C.E.N.T. 18 · Laboratorio de Energías Renovables",
-  "description": "Plataforma experimental de aprendizaje teórico-práctico, simuladores físicos, documentación y plan de decisión para la Tecnicatura Superior en Gestión de Energías Renovables (San Juan).",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
