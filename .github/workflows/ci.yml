@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: build (tsc + vite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        # El repo no tiene package-lock.json (export AI Studio): npm install, no npm ci.
+        run: npm install
+      - name: Type check
+        run: npm run lint
+      - name: Production build
+        run: npm run build
+
+  test:
+    name: tests (node:test + tsx)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Physics and electrotechnia suites
+        run: npx tsx --test src/utils/energyPhysics.test.ts src/utils/electrotecniaEngine.test.ts
