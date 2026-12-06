@@ -15,8 +15,9 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        # El repo no tiene package-lock.json (export AI Studio): npm install, no npm ci.
-        run: npm install
+        # Export de AI Studio sin package-lock.json: npm install con legacy-peer-deps
+        # para evitar ERESOLVE entre peers del ecosistema react/vite 8.
+        run: npm install --no-audit --no-fund --legacy-peer-deps
       - name: Type check
         run: npm run lint
       - name: Production build
@@ -31,6 +32,6 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund --legacy-peer-deps
       - name: Physics and electrotechnia suites
         run: npx tsx --test src/utils/energyPhysics.test.ts src/utils/electrotecniaEngine.test.ts
