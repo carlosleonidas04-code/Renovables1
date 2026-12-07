@@ -7,7 +7,7 @@ export type CurriculumArea =
   | 'Gestión, Legal y Seguridad'
   | 'Práctica Profesionalizante';
 
-export type LabAnchor = 'ohm' | 'pv' | 'thermal' | 'wind-hydro' | 'bess';
+export type LabAnchor = 'ohm' | 'pv' | 'thermal' | 'wind-hydro' | 'bess' | 'ure-audit' | 'drawing';
 
 export interface ResourceLink {
   label: string;
@@ -634,18 +634,28 @@ export const SUBJECTS: SubjectRecord[] = [
       '¿Me resulta placentero (o al menos tolerable) trabajar con precisión gráfica y simbología técnica?',
     ],
     theoryDeepDive:
-      'Traduce un diseño energético en planos constructivos legibles para cuadrillas de montaje y aprobaciones municipales o ante distribuidoras (como Energía San Juan). Junto a Gestión de Proyectos, es una de las dos habilidades que multiplican tu valor profesional.',
+      'Traduce un diseño energético en planos constructivos reglamentarios legibles para cuadrillas de montaje, talleres mecánicos y aprobaciones ante distribuidoras (como Energía San Juan / EPRE). Domina el cuerpo normativo completo IRAM: formatos y plegado 4504, rótulos 4508, escalas 4505, líneas CAD 4502-20/-24, proyecciones ISO(E)/(A) 4501-2, cortes y Regla de Oro 4502-40/-44/-50, acotación 4513, tolerancias GD&T Ⓜ 4515, independencia 4575, rugosidad 4517, estructuras 4518/4534, roscas 4520 y soldadura 4536.',
+    keyFormula: 'Plegado A4: 25 mm + 185 mm = 210 mm · Rótulo 4508: 175×51 mm · Bonus Ⓜ = |d_real − d_MMC|',
     practicalExperiment:
-      'Modelá la geometría de un techo con orientación Norte en FreeCAD o SketchUp Free y trazá el esquema unifilar de 8 paneles.',
+      'Abrí el Laboratorio 7 (Normas IRAM y Dibujo Técnico): dimensioná un plano de cubierta 24×14 m en lámina A3 con escala 4505, verificá líneas CAD 4502-21, aplicá la Regla de Oro en cortes y evaluá un agujero con tolerancia bonus Ⓜ.',
+    labAnchor: 'drawing',
     prerequisites: ['informatica-aplicada', 'instalaciones-electricas'],
     resources: [
       {
-        label: 'FreeCAD / SketchUp Free',
-        detail: 'Tutoriales gratuitos para dibujo técnico 2D/3D de estructuras y análisis de sombras.',
+        label: 'Manual de Normas IRAM de Dibujo Tecnológico — Ed. XXXI (2009, 373 pp.)',
+        detail: 'Referencia normativa ISO armonizada (Lab 7): 4501-1/-2, 4502-20 a -50, 4503-0/-1, 4504:2006, 4505, 4508:2008, 4513, 4515, 4517, 4518, 4520, 4540-2, 4550, 4575 y 4576.',
       },
       {
-        label: 'Ejemplos de planos FV (Generación Distribuida)',
-        detail: 'Guías de simbología unifilar AEA/IEC publicadas por distribuidoras argentinas.',
+        label: 'Normas IRAM para Dibujo Técnico — Edición XXVII (146 pp.)',
+        detail: 'Referencia clásica histórica (4502 A–H, 4504:1990, 4507, 4509 rayados por material, 4522-2, 4523, 4534, 4535 y 4536 soldadura).',
+      },
+      {
+        label: 'Manual Solar FV Edita (§1.4–1.5 Simbología, Diédrico y Planos)',
+        detail: 'Referencia bibliográfica: croquis, vistas diédricas, esquemas explicativos/unifilares y plegado UNE A-4 (pp. 66–92).',
+      },
+      {
+        label: 'FreeCAD / SketchUp Free',
+        detail: 'Tutoriales gratuitos para dibujo técnico 2D/3D de estructuras y análisis de sombras.',
       },
     ],
   },
@@ -693,13 +703,17 @@ export const SUBJECTS: SubjectRecord[] = [
       '¿Disfruté leer un datasheet técnico de fabricante para comparar Voc, Isc y Vmppt?',
     ],
     theoryDeepDive:
-      'Es la materia insignia de la carrera en San Juan. Integra la unión P-N, la caída térmica de Voc en verano, el armado de strings dentro de la ventana MPPT del inversor, la Ley 27.424 de Generación Distribuida y el mantenimiento preventivo.',
-    keyFormula: 'P_FV = N · P_pico · (G / 1000) · [1 + γ · (T_celda - 25)] · PR',
+      'Es la materia insignia de la carrera en San Juan. Integra la unión P-N, la geometría de plano inclinado (S_módulo), la caída térmica de Voc en verano, el armado de strings y dimensionado aislado/híbrido (Cn, regulador máx(I_G, I_C), grupo electrógeno), empuje de viento ≥150 km/h, dilatación térmica ΔL y mantenimiento preventivo (6 vs 12 meses).',
+    keyFormula: 'P_FV = N · P_pico · (G/1000) · [1+γ(T-25)] · PR  |  Cn = (W·F)/(Un·Pd)',
     practicalExperiment:
-      'Abrí el Simulador FV para ver en tiempo real cómo cae Voc al subir T_celda a 65 °C y completá el dimensionado residencial de tu vivienda.',
+      'Abrí el Laboratorio Solar FV (4 módulos) para analizar curvas I-V a 65 °C, dimensionar bancos aislados/híbridos, verificar viento a 150 km/h + dilatación ΔL y rendir el examen del Manual Edita.',
     labAnchor: 'pv',
     prerequisites: ['electrotecnia', 'matematica-aplicada'],
     resources: [
+      {
+        label: 'Manual Completo de Energía Solar Fotovoltaica (Edita · 154 pp.)',
+        detail: 'Referencia bibliográfica del Lab 2: radiación, componentes, dimensionado aislado/red/híbrido, montaje, O&M, averías e ISO 9000.',
+      },
       {
         label: 'pveducation.org',
         detail: 'Curso interactivo completo desde física de la celda hasta sistemas solares.',
@@ -808,6 +822,10 @@ export const SUBJECTS: SubjectRecord[] = [
         label: 'Resúmenes PMBOK + Coursera (UC Irvine / Google Project Management)',
         detail: 'Cursos auditables gratuitos y plantillas de Gantt en Google Sheets.',
       },
+      {
+        label: 'Manual Auditorías Energéticas y Evaluación Financiera (ANDI / BCIE / GIZ · 80 pp.)',
+        detail: 'Referencia bibliográfica del Lab 6: fórmula VAN, TIR, Payback y casos reales ("Luz y Energía", "Esperanza VFD", "Banco Ahorro", "AVIARIA").',
+      },
     ],
   },
   {
@@ -898,13 +916,21 @@ export const SUBJECTS: SubjectRecord[] = [
       '¿El viento y su física aerodinámica me atraen como tecnología complementaria al recurso solar de San Juan?',
     ],
     theoryDeepDive:
-      'La potencia disponible del viento escala con el cubo de la velocidad (v³). Por el Límite de Betz, ninguna turbina puede extraer más del 59,3% de la energía cinética del flujo sin frenar por completo la masa de aire detrás del rotor.',
-    keyFormula: 'P = ½ · ρ · A · v³ · C_p   (C_p ≤ 0,593)',
+      'La potencia disponible del viento escala con el cubo de la velocidad (v³) y el Límite de Betz fija un tope de 59,3% (~35% real en equipos modernos). Integra física de densidad ρ(T, h), burbuja turbulenta de obstáculos 2H×20H (Ehrlich), índice de vegetación UFLO (00–07), curvas INTI Cutral Có con Rayleigh (>2.000 kWh/año desde >5 m/s), protección por dump load/furling y economía LCOE e hídrica (0,004 L/kWh).',
+    keyFormula: 'P = ½ · ρ · A · v³ · C_p (≤ 0,593)  |  Estela: 2H × 20H',
     practicalExperiment:
-      'En el Lab Eólico comprobá qué ocurre con la potencia eléctrica al duplicar el viento de 5 m/s a 10 m/s (factor 8×) y al superar 25 m/s.',
+      'Abrí el Laboratorio Eólico (4 módulos) para probar la estela 2H×20H, Índice arbóreo 00–07, curva INTI con Rayleigh, los 9 subsistemas BOS, el hogar tipo de 5.020 Wh/d y rendir el examen.',
     labAnchor: 'wind-hydro',
     prerequisites: ['fisica-aplicada', 'electrotecnia'],
     resources: [
+      {
+        label: 'Manual Eólica — BUN-CA / PNUD / GEF / FOCER (48 pp.)',
+        detail: 'Referencia bibliográfica del Lab 4: recurso cúbico, diseño, bombeo, costos LCOE, impacto hídrico y Anexo 3.',
+      },
+      {
+        label: 'Guía de Divulgación: Generadores Eólicos — INTI Argentina (28 pp.)',
+        detail: 'Referencia bibliográfica del Lab 4: subsistemas BOS, hogar 5.020 Wh/d, Rayleigh Cutral Có, turbulencia 2H×20H y casos en Malargüe/Patagonia.',
+      },
       {
         label: 'edX DTU: Wind Energy',
         detail: 'Curso internacional de referencia de la Universidad Técnica de Dinamarca, auditable gratis.',
@@ -1111,6 +1137,10 @@ export const SUBJECTS: SubjectRecord[] = [
     prerequisites: ['energia-solar-fotovoltaica', 'energia-eolica'],
     resources: [
       {
+        label: 'Manual Solar FV Edita (§2–3 Mantenimiento Preventivo, Correctivo y Triage)',
+        detail: 'Referencia bibliográfica: frecuencias 6/12 meses, densimetría de baterías, limpieza sin químicos y descarte secuencial de fallas (pp. 107–146).',
+      },
+      {
         label: 'Informes IRENA de O&M Solar, Eólico y BESS',
         detail: 'Guías técnicas descargables en español/inglés sobre monitoreo SCADA y almacenamiento.',
         url: 'https://www.irena.org',
@@ -1159,12 +1189,21 @@ export const SUBJECTS: SubjectRecord[] = [
       '¿Me da satisfacción encontrar desperdicio energético oculto y proponer soluciones concretas? (Es la salida laboral más estable ante cualquier ciclo económico.)',
     ],
     theoryDeepDive:
-      'El kWh más limpio y económico es el que no se consume. Se realizan diagnósticos instrumentales para detectar pérdidas en motores, aire comprimido, iluminación y climatización, entregando al cliente un plan priorizado por retorno financiero.',
-    keyFormula: 'Payback [meses] = Inversión_mejora / Ahorro_mensual',
+      'El kWh más limpio y económico es el que no se consume: en una red térmica fósil (ANDI Fig. 2) solo ~23% de la energía primaria llega a trabajo útil. Combina Uso Racional (hábitos 24 °C, apagar standby 8% y piloto de gas 24%) con Eficiencia Tecnológica (LED, motores IE3, variadores VFD, corrección cos φ con bancos Qc, análisis FLIR/VNA/luxómetro Ley 19.587 y evaluación VAN/TIR).',
+    keyFormula: 'VAN = −I + Σ Q_n/(1+r)^n  |  Q_c = P·(tan φ₁ − tan φ₂)  |  0,532 kg CO₂/kWh',
     practicalExperiment:
-      'Analizá la factura eléctrica de un comercio o vivienda e identificá 3 medidas sin inversión y 2 medidas con retorno menor a 18 meses.',
+      'Abrí el Laboratorio 6 (Auditorías EE y URE): simulá la cascada de pérdidas 100%→23%, el banco ABB de 108 kVAr, el ahorro hogar MINEM (1.147 kWh/año · 610 kg CO₂), el caso AVIARIA y rendí el examen.',
+    labAnchor: 'ure-audit',
     prerequisites: ['instalaciones-termicas-eficientes', 'electrotecnia'],
     resources: [
+      {
+        label: 'Manual de Auditorías Energéticas y Evaluación Financiera (ANDI / BCIE / GIZ · 80 pp.)',
+        detail: 'Referencia bibliográfica del Lab 6: cadena de pérdidas, instrumental (FLIR, VNA, luxómetro), LED, motores/VFD (TCO 95%), trafos, bancos FP y caso AVIARIA.',
+      },
+      {
+        label: 'Uso Racional y Eficiente de la Energía — Material Docente (MINEM / FVSA / IAPG · 75 pp.)',
+        detail: 'Referencia bibliográfica del Lab 6: matriz argentina 55% gas vs mundo, curvas SADI, piloto UNSAM 24%, etiqueta IRAM, cálculo 1.147 kWh/año y factor 0,532 kg CO₂/kWh.',
+      },
       {
         label: 'Manuales de Auditoría Energética (IDAE)',
         detail: 'Metodología gratuita paso a paso para relevar viviendas, edificios e industrias.',
@@ -1873,6 +1912,34 @@ export const OFFICIAL_SOURCES: ResourceLink[] = [
     label: 'Conceptos Básicos de Electrotecnia — Dr. Ing. Hernán E. Tacca (FIUBA / UBA, 2020)',
     detail: 'Texto integral adjunto (236 pp. PDF) que fundamenta todos los simuladores de Electrotecnia.',
     url: '/assets/aistudio/Conceptos_B_sicos_de_Electrotecnia_-_Hern_n_Tacca__2020_._onceptos_B_sicos_de_Electrotecnia_e73c3b1b.pdf',
+  },
+  {
+    label: 'Energías Renovables: Solar Fotovoltaica — Manual Completo Edita (154 pp.)',
+    detail: 'Referencia bibliográfica de Lab 2 y materias de 2°/3° Año: radiación, dimensionado aislado/híbrido, estructuras, O&M y calidad ISO 9000.',
+  },
+  {
+    label: 'Energía Eólica: Manuales de Capacitación — BUN-CA / PNUD / FOCER (48 pp.)',
+    detail: 'Referencia bibliográfica de Lab 4: física del viento, bombeo mecánico vs eléctrico, LCOE 1980–2000, huella hídrica/territorial y factor de capacidad.',
+  },
+  {
+    label: 'Generadores Eólicos: Guía de Divulgación — INTI / MINCYT Argentina (28 pp.)',
+    detail: 'Referencia bibliográfica de Lab 4: 9 subsistemas + dump load, hogar 5.020 Wh/d, curva Rayleigh Cutral Có, turbulencia 2H×20H y 15 fabricantes nacionales.',
+  },
+  {
+    label: 'Manual de Auditorías Energéticas y Evaluación Financiera — ANDI / BCIE / GIZ (80 pp.)',
+    detail: 'Referencia bibliográfica de Lab 6: pérdidas 100%→23%, termografía FLIR / VNA / luxómetro, motores (TCO 95%), VFD, banco capacitores ABB, VAN/TIR y caso AVIARIA.',
+  },
+  {
+    label: 'Uso Racional y Eficiente de la Energía — MINEM / Vida Silvestre / IAPG Argentina (75 pp.)',
+    detail: 'Referencia bibliográfica de Lab 6: matriz primaria 55% gas, curvas SADI invierno/verano, piloto 24% UNSAM, etiquetas IRAM y ahorros 1.147 kWh/año · 610 kg CO₂.',
+  },
+  {
+    label: 'Manual de Normas IRAM de Dibujo Tecnológico — Edición XXXI (2009, 373 pp.)',
+    detail: 'Referencia normativa de Lab 7 (Materia 2.01): 4501-1/-2, serie 4502-20 a -50, 4503, 4504:2006, 4505, 4508:2008, 4513, 4515, 4517, 4518, 4520, 4540-2, 4550, 4575 y 4576.',
+  },
+  {
+    label: 'Normas IRAM para Dibujo Técnico — Edición XXVII (146 pp.)',
+    detail: 'Referencia histórica de Lab 7: 4502 A–H, 4507, 4509, 4522-2, 4523, 4534, 4535 y 4536 soldadura.',
   },
 ];
 
