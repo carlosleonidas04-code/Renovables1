@@ -34,4 +34,6 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
       - name: Physics and electrotechnia suites
-        run: npx tsx --test src/utils/energyPhysics.test.ts src/utils/electrotecniaEngine.test.ts
+        # npm test = 6 suites (46 pruebas): física, electrotecnia, auditoría,
+        # solar, dibujo técnico y eólica. Fuente única de suites: package.json.
+        run: npm test
