@@ -33,6 +33,7 @@ Los manuales no se versionan en el repo (derechos). Se citan desde cada cátedra
 ## Stack técnico
 
 - **Frontend**: React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + Motion + Lucide Icons.
+- **Capa editorial**: tokens de diseño en `src/index.css` (fondo `#FAFAF8`, paleta solar/ink) + componente `EditorialImage` con ilustraciones propias versionadas en `src/assets/images/`.
 - **Motores físicos y pruebas**: TypeScript puro desacoplado, 6 suites / 46 pruebas en `node:test` (`tsx --test`).
 - **CI**: GitHub Actions (`.github/workflows/ci.yml`) — job `build` (type check + build de producción) y job `test` (`npm test`).
 
@@ -48,6 +49,7 @@ Los manuales no se versionan en el repo (derechos). Se citan desde cada cátedra
 ├── public/assets/aistudio/    # plan de estudio (md)
 └── src/
     ├── App.tsx                # estado global (localStorage) y navegación
+    ├── assets/images/         # ilustraciones editoriales (JPG, se versionan)
     ├── components/            # secciones, cátedras (*MasterModule) y labs/
     ├── data/                  # currícula, enriquecimiento, libros de cátedra
     └── utils/                 # motores físicos (TS puro) + tests
