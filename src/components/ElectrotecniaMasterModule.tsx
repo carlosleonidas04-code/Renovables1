@@ -26,62 +26,64 @@ export function ElectrotecniaMasterModule() {
   const [activeTrack, setActiveTrack] = useState<ElectrotecniaTrackId>('waves-harmonics');
 
   return (
-    <div className="space-y-4">
-      {/* Header Banner referencing uploaded textbook */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-mono text-[11px] font-semibold text-amber-700">
-            MATERIA 1.06 · CÁTEDRA EXPERIMENTAL COMPLETA (ANUAL)
-          </p>
-          <h3 className="mt-0.5 font-display text-base font-bold text-slate-900">
-            Electrotecnia Integral — Basada en Dr. Ing. Hernán E. Tacca (FIUBA / UBA, 2020)
-          </h3>
-          <p className="mt-0.5 text-xs text-slate-600">
-            Recorré los 5 módulos interactivos desde Ley de Ohm y Strings FV hasta armónicos IEEE 1459,
-            Aaron/Boucherot, transformadas de Clarke/Park/Akagi, circuito Kapp e histéresis B–H.
-          </p>
+    <div className="space-y-5">
+      {/* Unified Cátedra Workspace Header (single surface, hairline divider) */}
+      <div className="rounded-xl border border-stone-200 bg-[#FAFAF8]">
+        <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-mono text-[11px] font-semibold text-amber-700">
+              Materia 1.06 · Cátedra experimental completa (Anual)
+            </p>
+            <h3 className="mt-0.5 font-display text-base font-bold text-stone-900">
+              Electrotecnia Integral — Basada en Dr. Ing. Hernán E. Tacca (FIUBA / UBA, 2020)
+            </h3>
+            <p className="mt-0.5 text-xs text-stone-600">
+              Recorré los 5 módulos interactivos desde Ley de Ohm y Strings FV hasta armónicos IEEE 1459,
+              Aaron/Boucherot, transformadas de Clarke/Park/Akagi, circuito Kapp e histéresis B–H.
+            </p>
+          </div>
+
+          <a
+            href={TACCA_BOOK_PDF_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-900 lab-transition hover:border-amber-600 hover:text-amber-700 whitespace-nowrap shrink-0"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-amber-700" />
+            Libro Tacca 2020 (FIUBA PDF)
+            <ExternalLink className="h-3 w-3 text-stone-500" />
+          </a>
         </div>
 
-        <a
-          href={TACCA_BOOK_PDF_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-100 whitespace-nowrap shrink-0"
+        {/* Sub-Track Selector integrated into header frame */}
+        <div
+          role="tablist"
+          aria-label="Módulos experimentales de Electrotecnia"
+          className="grid grid-cols-1 gap-1 border-t border-stone-200 bg-[#F4F4F0] p-1.5 sm:grid-cols-3 lg:grid-cols-5 rounded-b-xl"
         >
-          <BookOpen className="h-3.5 w-3.5 text-amber-700" />
-          Libro Tacca 2020 (236 pp. PDF)
-          <ExternalLink className="h-3 w-3 text-slate-500" />
-        </a>
-      </div>
-
-      {/* Sub-Track Selector */}
-      <div
-        role="tablist"
-        aria-label="Módulos experimentales de Electrotecnia"
-        className="grid grid-cols-1 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1.5 sm:grid-cols-3 lg:grid-cols-5"
-      >
-        {TRACK_TABS.map((tab) => {
-          const active = activeTrack === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTrack(tab.id)}
-              className={`rounded-lg px-3 py-2 text-left transition-colors cursor-pointer ${
-                active
-                  ? 'bg-white text-slate-900 shadow-xs ring-1 ring-amber-600/30'
-                  : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
-              }`}
-            >
-              <span className="block text-xs font-bold">{tab.title}</span>
-              <span className="block font-mono text-[10.5px] text-slate-500">
-                {tab.subtitle}
-              </span>
-            </button>
-          );
-        })}
+          {TRACK_TABS.map((tab) => {
+            const active = activeTrack === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTrack(tab.id)}
+                className={`rounded-lg px-3 py-2 text-left lab-transition cursor-pointer ${
+                  active
+                    ? 'bg-white text-stone-900 shadow-xs ring-1 ring-amber-600/35'
+                    : 'text-stone-600 hover:bg-white/70 hover:text-stone-900'
+                }`}
+              >
+                <span className="block text-xs font-bold">{tab.title}</span>
+                <span className="block font-mono text-[10.5px] text-stone-500">
+                  {tab.subtitle}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Active Track Viewport */}

@@ -237,8 +237,8 @@ export const SUBJECT_ENRICHMENTS: Record<string, SubjectEnrichment> = {
     additionalResources: [
       {
         label: 'Conceptos Básicos de Electrotecnia — Dr. Ing. Hernán E. Tacca (FIUBA / UBA, 2020)',
-        detail: 'Libro completo (236 pp. PDF): ondas, fasores, trifásica, armónicos IEEE 1459, Aaron/Boucherot, Clarke/Park, transformadores y Steinmetz.',
-        url: '/assets/aistudio/Conceptos_B_sicos_de_Electrotecnia_-_Hern_n_Tacca__2020_._onceptos_B_sicos_de_Electrotecnia_e73c3b1b.pdf',
+        detail: 'Libro completo (236 pp. PDF, acceso público FIUBA): ondas, fasores, trifásica, armónicos IEEE 1459, Aaron/Boucherot, Clarke/Park, transformadores y Steinmetz.',
+        url: 'https://campusgrado.fi.uba.ar/pluginfile.php/134516/mod_folder/content/0/Conceptos%20B%C3%A1sicos%20de%20Electrotecnia_Tacca.pdf',
       },
       {
         label: 'All About Circuits — Libro Abierto de Electrotecnia',

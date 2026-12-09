@@ -152,7 +152,10 @@ test('Tacca 2020 book dataset covers all 7 chapters + appendices, 8 worked probl
   assert.equal(TACCA_CHAPTERS.length, 8);
   assert.equal(TACCA_WORKED_PROBLEMS.length, 8);
   assert.equal(ELECTROTECNIA_QUIZ.length, 10);
-  assert.ok(TACCA_BOOK_PDF_URL.startsWith('/assets/aistudio/') && TACCA_BOOK_PDF_URL.endsWith('.pdf'));
+  assert.ok(
+    TACCA_BOOK_PDF_URL.startsWith('https://campusgrado.fi.uba.ar/') &&
+      TACCA_BOOK_PDF_URL.endsWith('.pdf')
+  );
 
   for (const ch of TACCA_CHAPTERS) {
     assert.ok(ch.formulas.length >= 3);

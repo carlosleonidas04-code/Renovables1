@@ -52,29 +52,33 @@ export function LaboratoriesSection({
   return (
     <section
       id="laboratorios"
-      className="border-b border-slate-200 bg-white py-12 sm:py-16"
+      className="border-b border-stone-200 bg-white py-12 sm:py-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-xs font-medium text-slate-500">
+            <p className="font-mono text-xs font-medium text-stone-500">
               Aprendizaje experimental interactivo · De la física base a la central eléctrica
             </p>
-            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl [text-wrap:balance]">
               Laboratorios de Simulación Física y Cálculo Real
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600">
               Modificá variables reales, observá los flujos animados y comprobá las ecuaciones que
               vas a estudiar en los 3 años de la tecnicatura. Cada ancla del plan de estudio abre
-              la cátedra completa, no un panel vacío.
+              la cátedra completa.
             </p>
           </div>
+          <span className="font-mono text-xs text-stone-500 tabular-nums shrink-0">
+            7 cátedras experimentales activas
+          </span>
         </div>
 
+        {/* Clean segmented laboratory selector bar (balanced 4+3 wrap, zero truncation) */}
         <div
           role="tablist"
           aria-label="Selección de laboratorio experimental"
-          className="mt-6 flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1.5"
+          className="mt-6 flex flex-wrap gap-1.5 border-y border-stone-200 bg-[#FAFAF8] p-1.5 rounded-xl"
         >
           {LAB_TABS.map((tab) => {
             const isActive = activeLab === tab.id;
@@ -85,14 +89,22 @@ export function LaboratoriesSection({
                 aria-selected={isActive}
                 type="button"
                 onClick={() => onSelectLab(tab.id)}
-                className={`flex-1 min-w-[165px] rounded-lg px-3.5 py-2 text-left transition-colors whitespace-nowrap cursor-pointer ${
+                className={`flex-1 basis-[250px] rounded-lg px-3.5 py-2 text-left lab-transition cursor-pointer border ${
                   isActive
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:bg-white/60 hover:text-slate-900'
+                    ? 'border-amber-600/40 bg-white text-stone-900 shadow-xs'
+                    : 'border-transparent text-stone-600 hover:bg-white/70 hover:text-stone-900'
                 }`}
               >
-                <span className="block text-xs font-bold">{tab.label}</span>
-                <span className="block font-mono text-[10.5px] text-slate-500">
+                <span className="flex items-center justify-between gap-2 text-xs font-bold">
+                  <span>{tab.label}</span>
+                  {isActive && (
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-amber-600 shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                </span>
+                <span className="block font-mono text-[10.5px] text-stone-500 tabular-nums">
                   {tab.yearNote}
                 </span>
               </button>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Circle,
@@ -71,6 +71,13 @@ export function CurriculumExplorer({
   const [synthesisYearTab, setSynthesisYearTab] = useState<YearNumber>(3);
   const [expandedUnits, setExpandedUnits] = useState<Record<string, boolean>>({});
   const [expandAllUnits, setExpandAllUnits] = useState<boolean>(true);
+  const asideRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (asideRef.current) {
+      asideRef.current.scrollTop = 0;
+    }
+  }, [activeSubjectId]);
 
   const [completedTrialSteps, setCompletedTrialSteps] = useState<Record<string, boolean>>(() =>
     loadMap<boolean>(TRIAL_STORAGE_KEY)
@@ -156,7 +163,6 @@ export function CurriculumExplorer({
     [activeSubject.prerequisites]
   );
 
-  // Compute node positions for the interactive dependency graph
   const graphNodes = useMemo(() => {
     const byYear: Record<YearNumber, SubjectRecord[]> = {
       1: SUBJECTS.filter((s) => s.year === 1),
@@ -210,11 +216,7 @@ export function CurriculumExplorer({
 
   const activeSynthesisYear: YearNumber =
     selectedYearFilter === 'all' ? synthesisYearTab : selectedYearFilter;
-  const activeYearStats = useMemo(
-    () => getYearTrialStats(activeSynthesisYear),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [activeSynthesisYear, completedTrialSteps]
-  );
+  const activeYearStats = getYearTrialStats(activeSynthesisYear);
 
   const toggleTrialStep = (subjectId: string, stepIdx: number) => {
     const key = `${subjectId}:${stepIdx}`;
@@ -233,19 +235,19 @@ export function CurriculumExplorer({
   return (
     <section
       id="plan-estudio"
-      className="border-b border-slate-200 bg-slate-50 py-12 sm:py-16"
+      className="border-b border-stone-200 bg-[#F4F4F0] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-xs font-medium text-slate-500">
+            <p className="font-mono text-xs font-medium text-stone-500">
               Plan de estudio completo · Diseño Curricular C.E.N.T. 18
             </p>
-            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl [text-wrap:balance]">
               Explorador Teórico-Práctico de las 30 Materias
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600">
               Las 30 materias de 1°, 2° y 3° Año incluyen programa por unidades, conceptos nucleares,
               actividad cronometrada (30–120 min) y autodiagnóstico vocacional. Hacé clic en
               cualquier espacio para abrir su dossier.
@@ -253,14 +255,14 @@ export function CurriculumExplorer({
           </div>
 
           {/* View Mode segmented control */}
-          <div className="flex items-center gap-1 self-start rounded-lg border border-slate-200 bg-white p-1">
+          <div className="flex items-center gap-1 self-start rounded-lg border border-stone-200 bg-white p-1">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold lab-transition whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === 'grid'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-stone-900 text-white'
+                  : 'text-stone-600 hover:text-stone-900'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -269,10 +271,10 @@ export function CurriculumExplorer({
             <button
               type="button"
               onClick={() => setViewMode('graph')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold lab-transition whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === 'graph'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-stone-900 text-white'
+                  : 'text-stone-600 hover:text-stone-900'
               }`}
             >
               <GitBranch className="h-3.5 w-3.5" />
@@ -281,8 +283,8 @@ export function CurriculumExplorer({
           </div>
         </div>
 
-        {/* Filter bar */}
-        <div className="mt-6 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
+        {/* Unboxed filter bar separated by hairline rules */}
+        <div className="mt-6 flex flex-col gap-3 border-y border-stone-200/90 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
@@ -296,10 +298,10 @@ export function CurriculumExplorer({
                 key={String(btn.value)}
                 type="button"
                 onClick={() => onYearFilterChange(btn.value)}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold lab-transition whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedYearFilter === btn.value
                     ? 'bg-amber-600 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-50'
                 }`}
               >
                 {btn.label}
@@ -315,7 +317,7 @@ export function CurriculumExplorer({
               id="area-filter"
               value={areaFilter}
               onChange={(e) => setAreaFilter(e.target.value as CurriculumArea | 'all')}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-amber-600 focus:outline-none"
+              className="rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 focus:border-amber-600 focus:outline-none"
             >
               {AREAS.map((area) => (
                 <option key={area} value={area}>
@@ -325,7 +327,7 @@ export function CurriculumExplorer({
             </select>
 
             <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
               <label htmlFor="subject-search" className="sr-only">
                 Buscar materia o tema
               </label>
@@ -335,14 +337,14 @@ export function CurriculumExplorer({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar materia, Ley 27.191, AEA..."
-                className="w-full sm:w-64 rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-8 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-amber-600 focus:bg-white focus:outline-none"
+                className="w-full sm:w-64 rounded-lg border border-stone-200 bg-white pl-8 pr-8 py-1.5 text-xs text-stone-800 placeholder:text-stone-400 focus:border-amber-600 focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   aria-label="Limpiar búsqueda"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -351,14 +353,14 @@ export function CurriculumExplorer({
           </div>
         </div>
 
-        {/* Main Split: List/Graph on Left (7 cols) + Deep Dossier on Right (5 cols) */}
+        {/* Main Split: List/Graph on Left (7 cols) + Sticky Subject Dossier on Right (5 cols) */}
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           {/* Left area */}
           <div className="lg:col-span-7">
             {viewMode === 'grid' ? (
               filteredSubjects.length === 0 ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-                  <p className="text-sm font-medium text-slate-700">
+                <div className="rounded-xl border border-stone-200 bg-white p-8 text-center">
+                  <p className="text-sm font-medium text-stone-700">
                     No se encontraron materias con ese filtro.
                   </p>
                   <button
@@ -368,7 +370,7 @@ export function CurriculumExplorer({
                       setAreaFilter('all');
                       setSearchQuery('');
                     }}
-                    className="mt-3 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+                    className="mt-3 rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 cursor-pointer"
                   >
                     Restablecer filtros
                   </button>
@@ -384,14 +386,14 @@ export function CurriculumExplorer({
                         key={subject.id}
                         type="button"
                         onClick={() => setActiveSubjectId(subject.id)}
-                        className={`group flex flex-col justify-between rounded-xl border p-4 text-left transition-colors cursor-pointer ${
+                        className={`group flex flex-col justify-between rounded-xl border p-4 text-left lab-transition cursor-pointer ${
                           isSelected
                             ? 'border-amber-600 bg-white ring-1 ring-amber-600'
-                            : 'border-slate-200 bg-white hover:border-slate-300'
+                            : 'border-stone-200 bg-white hover:border-stone-300'
                         }`}
                       >
                         <div>
-                          <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                          <div className="flex items-center justify-between gap-2 text-xs text-stone-500">
                             <span className="font-mono tabular-nums">
                               {subject.code} · {subject.year}° Año · {subject.term}
                             </span>
@@ -401,22 +403,22 @@ export function CurriculumExplorer({
                                 Vista
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-slate-400">
+                              <span className="inline-flex items-center gap-1 text-stone-400">
                                 <Circle className="h-3 w-3" />
                               </span>
                             )}
                           </div>
 
-                          <h3 className="mt-1.5 font-display text-sm font-bold text-slate-900 group-hover:text-amber-700">
+                          <h3 className="mt-1.5 font-display text-sm font-bold text-stone-900 group-hover:text-amber-700">
                             {subject.name}
                           </h3>
 
-                          <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                          <p className="mt-1 text-xs leading-relaxed text-stone-600">
                             {subject.summary}
                           </p>
                         </div>
 
-                        <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
+                        <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-2.5 text-[11px] text-stone-500">
                           <span>{subject.area}</span>
                           {subject.trialActivity ? (
                             <span className="font-mono font-medium text-sky-700 tabular-nums">
@@ -435,13 +437,13 @@ export function CurriculumExplorer({
               )
             ) : (
               /* Interactive SVG Curriculum Dependency Graph */
-              <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="rounded-xl border border-stone-200 bg-white p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-stone-600">
                     Hacé clic en cualquier materia para resaltar sus correlativas previas y las que
                     habilita hacia el egreso.
                   </p>
-                  <span className="font-mono text-xs text-slate-500">
+                  <span className="font-mono text-xs text-stone-500">
                     Activa: {activeSubject.code} {activeSubject.name}
                   </span>
                 </div>
@@ -452,13 +454,13 @@ export function CurriculumExplorer({
                     role="img"
                     aria-label="Mapa de correlatividades de la tecnicatura"
                   >
-                    <text x="20" y="28" fontSize="13" fontWeight="700" fill="#0F172A">
+                    <text x="20" y="28" fontSize="13" fontWeight="700" fill="#111827">
                       1° Año · Base (11)
                     </text>
-                    <text x="340" y="28" fontSize="13" fontWeight="700" fill="#0F172A">
+                    <text x="340" y="28" fontSize="13" fontWeight="700" fill="#111827">
                       2° Año · Tecnologías (9)
                     </text>
-                    <text x="660" y="28" fontSize="13" fontWeight="700" fill="#0F172A">
+                    <text x="660" y="28" fontSize="13" fontWeight="700" fill="#111827">
                       3° Año · Gestión (10)
                     </text>
 
@@ -482,9 +484,9 @@ export function CurriculumExplorer({
                             key={`${preId}->${subj.id}`}
                             d={`M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`}
                             fill="none"
-                            stroke={isHighlighted ? '#D97706' : '#E2E8F0'}
+                            stroke={isHighlighted ? '#D97706' : '#E2E4DD'}
                             strokeWidth={isHighlighted ? 2.2 : 1.1}
-                            opacity={isHighlighted ? 1 : 0.75}
+                            opacity={isHighlighted ? 1 : 0.85}
                           />
                         );
                       });
@@ -518,7 +520,7 @@ export function CurriculumExplorer({
                               isActive
                                 ? '#FFFBEB'
                                 : isRelated
-                                ? '#F8FAFC'
+                                ? '#FAFAF8'
                                 : '#FFFFFF'
                             }
                             stroke={
@@ -526,7 +528,7 @@ export function CurriculumExplorer({
                                 ? '#D97706'
                                 : isRelated
                                 ? '#0284C7'
-                                : '#CBD5E1'
+                                : '#D6D3CD'
                             }
                             strokeWidth={isActive ? 2 : 1}
                           />
@@ -544,7 +546,7 @@ export function CurriculumExplorer({
                             y="29"
                             fontSize="11"
                             fontWeight="600"
-                            fill="#0F172A"
+                            fill="#111827"
                           >
                             {subj.name.length > 26
                               ? `${subj.name.slice(0, 25)}…`
@@ -559,12 +561,13 @@ export function CurriculumExplorer({
             )}
           </div>
 
-          {/* Right sticky Subject Dossier */}
+          {/* Right sticky Subject Dossier (single elevation; constrained to viewport height) */}
           <aside
+            ref={asideRef}
             aria-label="Dossier de materia seleccionada"
-            className="lg:col-span-5 lg:sticky lg:top-20 rounded-xl border border-slate-200 bg-white p-5 sm:p-6"
+            className="lg:col-span-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto rounded-xl border border-stone-200 bg-white p-5 sm:p-6"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
               <span className="font-mono tabular-nums">
                 {activeSubject.code} · {activeSubject.year}° Año · {activeSubject.term} ·{' '}
                 {activeSubject.area}
@@ -572,10 +575,10 @@ export function CurriculumExplorer({
               <button
                 type="button"
                 onClick={() => onToggleExplored(activeSubject.id)}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold lab-transition whitespace-nowrap shrink-0 cursor-pointer ${
                   exploredIds.includes(activeSubject.id)
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    : 'border-stone-200 bg-[#FAFAF8] text-stone-700 hover:bg-stone-100'
                 }`}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
@@ -585,20 +588,20 @@ export function CurriculumExplorer({
               </button>
             </div>
 
-            <h3 className="mt-3 font-display text-xl font-bold text-slate-900">
+            <h3 className="mt-3 font-display text-xl font-bold text-stone-900">
               {activeSubject.name}
             </h3>
 
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+            <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
               {activeSubject.objectives ?? activeSubject.summary}
             </p>
 
-            {/* Year 1 Dossier Sub-navigation Tabs */}
+            {/* Year 1-3 Dossier Sub-navigation Tabs */}
             {hasYear1Guide && (
               <div
                 role="tablist"
                 aria-label="Secciones del dossier de estudio"
-                className="mt-4 grid grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 sm:grid-cols-4"
+                className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F4F0] p-1 sm:grid-cols-4"
               >
                 {(
                   [
@@ -622,10 +625,10 @@ export function CurriculumExplorer({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setDossierTab(t.id)}
-                      className={`rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`rounded-md px-2 py-1.5 text-[11px] font-semibold lab-transition cursor-pointer whitespace-nowrap ${
                         isActive
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-white text-stone-900 shadow-xs'
+                          : 'text-stone-600 hover:text-stone-900'
                       }`}
                     >
                       {t.label}
@@ -637,21 +640,21 @@ export function CurriculumExplorer({
 
             {/* TAB 1: Theory, Core Concepts, Formulas, Prerequisites & Resources */}
             {effectiveDossierTab === 'theory' && (
-              <div>
-                <div className="mt-5 border-t border-slate-100 pt-4">
-                  <h4 className="text-xs font-semibold tracking-wide text-slate-900">
-                    Teoría e Intuición Técnica
+              <div className="divide-y divide-stone-100">
+                <div className="mt-4 pt-4">
+                  <h4 className="text-xs font-semibold text-stone-900">
+                    Teoría e intuición técnica
                   </h4>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+                  <p className="mt-1.5 text-sm leading-relaxed text-stone-700">
                     {activeSubject.theoryDeepDive}
                   </p>
 
                   {activeSubject.keyFormula && (
-                    <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-                      <span className="block text-[11px] font-medium text-slate-500">
+                    <div className="mt-3 rounded-lg bg-[#FAFAF8] px-3.5 py-2.5 border border-stone-200/70">
+                      <span className="block text-[11px] font-medium text-stone-500">
                         Ecuación de referencia
                       </span>
-                      <code className="mt-0.5 block font-mono text-xs font-semibold text-slate-900">
+                      <code className="mt-0.5 block font-mono text-xs font-semibold text-stone-900">
                         {activeSubject.keyFormula}
                       </code>
                     </div>
@@ -667,44 +670,44 @@ export function CurriculumExplorer({
                 </div>
 
                 {activeEnrichment && (
-                  <div className="mt-4 border-t border-slate-100 pt-4">
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+                  <div className="mt-4 pt-4 space-y-4">
+                    <div className="rounded-lg bg-[#FAFAF8] p-3.5">
                       <p className="font-mono text-[11px] font-semibold text-sky-700">
-                        EJEMPLO RESUELTO PASO A PASO
+                        Ejemplo resuelto paso a paso
                       </p>
-                      <h5 className="mt-0.5 text-xs font-bold text-slate-900">
+                      <h5 className="mt-0.5 text-xs font-bold text-stone-900">
                         {activeEnrichment.workedExample.title}
                       </h5>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-stone-600">
                         {activeEnrichment.workedExample.scenario}
                       </p>
-                      <ol className="mt-2 space-y-1 text-xs leading-relaxed text-slate-700">
+                      <ol className="mt-2 space-y-1 text-xs leading-relaxed text-stone-700">
                         {activeEnrichment.workedExample.steps.map((st, idx) => (
                           <li key={st} className="flex items-start gap-2">
-                            <span className="font-mono text-[11px] font-bold text-sky-700">
+                            <span className="font-mono text-[11px] font-bold text-sky-700 tabular-nums">
                               {idx + 1}.
                             </span>
                             <span>{st}</span>
                           </li>
                         ))}
                       </ol>
-                      <p className="mt-2 border-t border-slate-200 pt-2 text-xs font-semibold text-emerald-800">
+                      <p className="mt-2 border-t border-stone-200/80 pt-2 text-xs font-semibold text-emerald-800">
                         ● Resultado: {activeEnrichment.workedExample.result}
                       </p>
                     </div>
 
-                    <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      <div className="rounded-lg border border-rose-200 bg-rose-50/70 p-3">
-                        <p className="font-mono text-[10px] font-bold text-rose-800">
-                          ▲ ERROR FRECUENTE A EVITAR
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="rounded-lg bg-rose-50/60 p-3">
+                        <p className="font-mono text-[11px] font-semibold text-rose-800">
+                          ▲ Error frecuente a evitar
                         </p>
                         <p className="mt-1 text-xs leading-relaxed text-rose-950">
                           {activeEnrichment.commonPitfall}
                         </p>
                       </div>
-                      <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3">
-                        <p className="font-mono text-[10px] font-bold text-amber-800">
-                          ● APLICACIÓN EN SAN JUAN
+                      <div className="rounded-lg bg-amber-50/70 p-3">
+                        <p className="font-mono text-[11px] font-semibold text-amber-800">
+                          ● Aplicación en San Juan
                         </p>
                         <p className="mt-1 text-xs leading-relaxed text-amber-950">
                           {activeEnrichment.regionalNote}
@@ -715,14 +718,14 @@ export function CurriculumExplorer({
                 )}
 
                 {activeSubject.coreConcepts && activeSubject.coreConcepts.length > 0 && (
-                  <div className="mt-4 border-t border-slate-100 pt-4">
-                    <h4 className="text-xs font-semibold tracking-wide text-slate-900">
-                      Conceptos Nucleares a Dominar
+                  <div className="mt-4 pt-4">
+                    <h4 className="text-xs font-semibold text-stone-900">
+                      Conceptos nucleares a dominar
                     </h4>
-                    <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-700">
+                    <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-stone-700">
                       {activeSubject.coreConcepts.map((concept) => (
                         <li key={concept} className="flex items-start gap-2">
-                          <span className="mt-0.5 font-mono text-amber-600">▸</span>
+                          <span className="mt-0.5 font-mono text-amber-700">▸</span>
                           <span>{concept}</span>
                         </li>
                       ))}
@@ -731,22 +734,22 @@ export function CurriculumExplorer({
                 )}
 
                 {!hasYear1Guide && (
-                  <div className="mt-5 border-t border-slate-100 pt-4">
-                    <h4 className="text-xs font-semibold tracking-wide text-slate-900">
-                      Práctica y Experimento Sugerido
+                  <div className="mt-4 pt-4">
+                    <h4 className="text-xs font-semibold text-stone-900">
+                      Práctica y experimento sugerido
                     </h4>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+                    <p className="mt-1.5 text-sm leading-relaxed text-stone-700">
                       {activeSubject.practicalExperiment}
                     </p>
                   </div>
                 )}
 
                 {activeSubject.labAnchor && (
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <div className="mt-4 pt-4 flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => onOpenLab(activeSubject.labAnchor!)}
-                      className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-700 cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white lab-transition hover:bg-amber-700 cursor-pointer"
                     >
                       <FlaskConical className="h-3.5 w-3.5" />
                       {activeSubject.id === 'electrotecnia'
@@ -757,13 +760,13 @@ export function CurriculumExplorer({
                 )}
 
                 {(prerequisiteSubjects.length > 0 || unlockedSubjects.length > 0) && (
-                  <div className="mt-5 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
+                  <div className="mt-4 grid grid-cols-1 gap-3 pt-4 sm:grid-cols-2">
                     <div>
-                      <h4 className="text-xs font-semibold text-slate-700">
+                      <h4 className="text-xs font-semibold text-stone-700">
                         Se apoya en
                       </h4>
                       {prerequisiteSubjects.length === 0 ? (
-                        <p className="mt-1 text-xs text-slate-500">Materia inicial de base</p>
+                        <p className="mt-1 text-xs text-stone-500">Materia inicial de base</p>
                       ) : (
                         <ul className="mt-1 space-y-1">
                           {prerequisiteSubjects.map((pre) => (
@@ -781,11 +784,11 @@ export function CurriculumExplorer({
                       )}
                     </div>
                     <div>
-                      <h4 className="text-xs font-semibold text-slate-700">
+                      <h4 className="text-xs font-semibold text-stone-700">
                         Habilita hacia adelante
                       </h4>
                       {unlockedSubjects.length === 0 ? (
-                        <p className="mt-1 text-xs text-slate-500">Espacio de cierre profesional</p>
+                        <p className="mt-1 text-xs text-stone-500">Espacio de cierre profesional</p>
                       ) : (
                         <ul className="mt-1 space-y-1">
                           {unlockedSubjects.map((next) => (
@@ -805,18 +808,15 @@ export function CurriculumExplorer({
                   </div>
                 )}
 
-                <div className="mt-5 border-t border-slate-100 pt-4">
-                  <h4 className="text-xs font-semibold tracking-wide text-slate-900">
-                    Material Teórico Gratuito de Apoyo ({mergedResources.length})
+                <div className="mt-4 pt-4">
+                  <h4 className="text-xs font-semibold text-stone-900">
+                    Material teórico gratuito de apoyo ({mergedResources.length})
                   </h4>
-                  <ul className="mt-2 space-y-2">
+                  <ul className="mt-2 divide-y divide-stone-100">
                     {mergedResources.map((res) => (
-                      <li
-                        key={res.label}
-                        className="rounded-lg border border-slate-200 bg-slate-50 p-3"
-                      >
+                      <li key={res.label} className="py-2.5 first:pt-1 last:pb-0">
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-xs font-semibold text-slate-900">
+                          <span className="text-xs font-semibold text-stone-900">
                             {res.label}
                           </span>
                           {res.url && (
@@ -831,7 +831,7 @@ export function CurriculumExplorer({
                             </a>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs text-slate-600">{res.detail}</p>
+                        <p className="mt-0.5 text-xs text-stone-600">{res.detail}</p>
                       </li>
                     ))}
                   </ul>
@@ -841,25 +841,25 @@ export function CurriculumExplorer({
 
             {/* TAB 2: Unit-by-unit syllabus with deep technical takeaways */}
             {effectiveDossierTab === 'syllabus' && activeSubject.units && (
-              <div className="mt-5 border-t border-slate-100 pt-4">
+              <div className="mt-4 border-t border-stone-100 pt-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-xs font-semibold tracking-wide text-slate-900">
-                    Programa Oficial y Claves por Tópico
+                  <h4 className="text-xs font-semibold text-stone-900">
+                    Programa oficial y claves por tópico
                   </h4>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                    <span className="font-mono text-[11px] text-stone-500 tabular-nums">
                       {activeSubject.units.length} unidades
                     </span>
                     <button
                       type="button"
                       onClick={() => setExpandAllUnits((prev) => !prev)}
-                      className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer whitespace-nowrap"
+                      className="rounded border border-stone-200 bg-[#FAFAF8] px-2 py-0.5 text-[11px] font-semibold text-stone-700 hover:bg-stone-100 cursor-pointer whitespace-nowrap"
                     >
                       {expandAllUnits ? 'Compactar claves' : 'Expandir claves'}
                     </button>
                   </div>
                 </div>
-                <ol className="mt-3 space-y-2.5">
+                <ol className="mt-3 divide-y divide-stone-100">
                   {activeSubject.units.map((unit, idx) => {
                     const unitKey = `${activeSubject.id}:${idx}`;
                     const takeaway = activeEnrichment?.unitTakeaways[idx];
@@ -869,12 +869,9 @@ export function CurriculumExplorer({
                         : expandAllUnits;
 
                     return (
-                      <li
-                        key={unit.title}
-                        className="rounded-lg border border-slate-200 bg-slate-50 p-3"
-                      >
+                      <li key={unit.title} className="py-3 first:pt-1">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs font-bold text-slate-900">{unit.title}</p>
+                          <p className="text-xs font-bold text-stone-900">{unit.title}</p>
                           {takeaway && (
                             <button
                               type="button"
@@ -891,13 +888,13 @@ export function CurriculumExplorer({
                             </button>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                        <p className="mt-0.5 text-xs leading-relaxed text-stone-600">
                           {unit.detail}
                         </p>
                         {takeaway && isOpen && (
-                          <p className="mt-2 border-t border-slate-200 pt-2 text-xs leading-relaxed text-slate-800">
-                            <span className="font-mono text-[10px] font-bold text-amber-700">
-                              CLAVE TÉCNICA ·{' '}
+                          <p className="mt-2 rounded bg-[#FAFAF8] px-3 py-2 text-xs leading-relaxed text-stone-800">
+                            <span className="font-mono text-[11px] font-semibold text-amber-700">
+                              Clave técnica ·{' '}
                             </span>
                             {takeaway}
                           </p>
@@ -911,17 +908,17 @@ export function CurriculumExplorer({
 
             {/* TAB 3: Timed Trial Activity */}
             {effectiveDossierTab === 'trial' && activeSubject.trialActivity && (
-              <div className="mt-5 border-t border-slate-100 pt-4">
+              <div className="mt-4 border-t border-stone-100 pt-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-xs font-semibold tracking-wide text-slate-900">
-                    Actividad de Prueba Vocacional
+                  <h4 className="text-xs font-semibold text-stone-900">
+                    Actividad de prueba vocacional
                   </h4>
                   <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-amber-700 tabular-nums">
                     <Clock className="h-3.5 w-3.5" />
                     {activeSubject.trialActivity.totalMin} min totales
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
                   {activeSubject.trialActivity.summary}
                 </p>
 
@@ -934,27 +931,27 @@ export function CurriculumExplorer({
                         <button
                           type="button"
                           onClick={() => toggleTrialStep(activeSubject.id, idx)}
-                          className={`w-full flex items-start justify-between gap-3 rounded-lg border p-3 text-left transition-colors cursor-pointer ${
+                          className={`w-full flex items-start justify-between gap-3 rounded-lg border p-3 text-left lab-transition cursor-pointer ${
                             checked
-                              ? 'border-emerald-200 bg-emerald-50'
-                              : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+                              ? 'border-emerald-200 bg-emerald-50/70'
+                              : 'border-stone-200 bg-[#FAFAF8] hover:bg-stone-100'
                           }`}
                         >
                           <div className="flex items-start gap-2.5">
                             {checked ? (
                               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
                             ) : (
-                              <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                              <Circle className="mt-0.5 h-4 w-4 shrink-0 text-stone-400" />
                             )}
                             <span
                               className={`text-xs leading-relaxed ${
-                                checked ? 'text-emerald-950 font-medium' : 'text-slate-700'
+                                checked ? 'text-emerald-950 font-medium' : 'text-stone-700'
                               }`}
                             >
                               {step.label}
                             </span>
                           </div>
-                          <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-500 tabular-nums">
+                          <span className="shrink-0 font-mono text-[11px] font-semibold text-stone-500 tabular-nums">
                             {step.durationMin}m
                           </span>
                         </button>
@@ -963,18 +960,18 @@ export function CurriculumExplorer({
                   })}
                 </ul>
 
-                <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-[11px] font-semibold text-slate-700">
+                <div className="mt-4 border-t border-stone-100 pt-3">
+                  <p className="text-[11px] font-semibold text-stone-700">
                     Experimento aplicado en esta web
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-1 text-xs leading-relaxed text-stone-600">
                     {activeSubject.practicalExperiment}
                   </p>
                   {activeSubject.labAnchor && (
                     <button
                       type="button"
                       onClick={() => onOpenLab(activeSubject.labAnchor!)}
-                      className="mt-2.5 inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-amber-700 cursor-pointer"
+                      className="mt-2.5 inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white lab-transition hover:bg-amber-700 cursor-pointer"
                     >
                       <FlaskConical className="h-3.5 w-3.5" />
                       Abrir Laboratorio
@@ -986,32 +983,41 @@ export function CurriculumExplorer({
 
             {/* TAB 4: Self-Diagnostic Questions */}
             {effectiveDossierTab === 'selfcheck' && activeSubject.selfCheckQuestions && (
-              <div className="mt-5 border-t border-slate-100 pt-4">
-                <h4 className="text-xs font-semibold tracking-wide text-slate-900">
-                  Autodiagnóstico de Inscripción
+              <div className="mt-4 border-t border-stone-100 pt-4">
+                <h4 className="text-xs font-semibold text-stone-900">
+                  Autodiagnóstico de inscripción
                 </h4>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-stone-600">
                   Respondé con honestidad después de probar la actividad de esta materia.
                 </p>
 
-                <div className="mt-3 space-y-3">
+                <div className="mt-3 divide-y divide-stone-100">
                   {activeSubject.selfCheckQuestions.map((question, idx) => {
                     const key = `${activeSubject.id}:${idx}`;
                     const current = selfCheckRatings[key];
                     return (
-                      <div
-                        key={question}
-                        className="rounded-lg border border-slate-200 bg-slate-50 p-3.5"
-                      >
-                        <p className="text-xs font-medium leading-relaxed text-slate-900">
+                      <div key={question} className="py-3 first:pt-1">
+                        <p className="text-xs font-medium leading-relaxed text-stone-900">
                           {question}
                         </p>
                         <div className="mt-2.5 flex flex-wrap gap-1.5">
                           {(
                             [
-                              { val: 'yes', label: '● Sí, me entusiasma', activeClass: 'border-emerald-300 bg-emerald-50 text-emerald-800' },
-                              { val: 'practice', label: '▲ A practicar', activeClass: 'border-amber-300 bg-amber-50 text-amber-800' },
-                              { val: 'hard', label: '✖ Me paraliza', activeClass: 'border-rose-300 bg-rose-50 text-rose-800' },
+                              {
+                                val: 'yes',
+                                label: '● Sí, me entusiasma',
+                                activeClass: 'border-emerald-300 bg-emerald-50 text-emerald-800',
+                              },
+                              {
+                                val: 'practice',
+                                label: '▲ A practicar',
+                                activeClass: 'border-amber-300 bg-amber-50 text-amber-800',
+                              },
+                              {
+                                val: 'hard',
+                                label: '✖ Me paraliza',
+                                activeClass: 'border-rose-300 bg-rose-50 text-rose-800',
+                              },
                             ] as const
                           ).map((opt) => (
                             <button
@@ -1020,10 +1026,10 @@ export function CurriculumExplorer({
                               onClick={() =>
                                 setSelfCheckRating(activeSubject.id, idx, opt.val)
                               }
-                              className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                              className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold lab-transition cursor-pointer whitespace-nowrap ${
                                 current === opt.val
                                   ? opt.activeClass
-                                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                                  : 'border-stone-200 bg-[#FAFAF8] text-stone-600 hover:bg-stone-100'
                               }`}
                             >
                               {opt.label}
@@ -1039,23 +1045,23 @@ export function CurriculumExplorer({
           </aside>
         </div>
 
-        {/* Year 1, Year 2 & Year 3 Synthesis Panel + 3-Year Overview */}
-        <div className="mt-8 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-slate-100 pb-4">
+        {/* Year 1, Year 2 & Year 3 Synthesis Panel + 3-Year Overview (clean hairline layout) */}
+        <div className="mt-8 rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-stone-100 pb-4">
             <div>
               <div className="flex flex-wrap items-center gap-3">
                 <p className="font-mono text-xs font-semibold text-amber-700">
                   {activeSynthesisYear === 1
-                    ? 'CLAVE DEL 1° AÑO · EL FILTRO REAL DE LA CARRERA'
+                    ? 'Clave del 1° Año · El filtro real de la carrera'
                     : activeSynthesisYear === 2
-                    ? 'CLAVE DEL 2° AÑO · TECNOLOGÍAS, CAD Y GESTIÓN'
-                    : 'CLAVE DEL 3° AÑO · GESTIÓN, LEY Y EMPRENDIMIENTO'}
+                    ? 'Clave del 2° Año · Tecnologías, CAD y gestión'
+                    : 'Clave del 3° Año · Gestión, ley y emprendimiento'}
                 </p>
                 {selectedYearFilter === 'all' && (
                   <div
                     role="tablist"
                     aria-label="Seleccionar síntesis por año"
-                    className="inline-flex rounded-md border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold"
+                    className="inline-flex rounded-md bg-[#F4F4F0] p-0.5 text-[11px] font-semibold"
                   >
                     {([1, 2, 3] as YearNumber[]).map((yr) => (
                       <button
@@ -1064,10 +1070,10 @@ export function CurriculumExplorer({
                         role="tab"
                         aria-selected={activeSynthesisYear === yr}
                         onClick={() => setSynthesisYearTab(yr)}
-                        className={`rounded px-2.5 py-0.5 cursor-pointer transition-colors ${
+                        className={`rounded px-2.5 py-0.5 cursor-pointer lab-transition whitespace-nowrap ${
                           activeSynthesisYear === yr
-                            ? 'bg-white text-slate-900 shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-white text-stone-900 shadow-xs'
+                            : 'text-stone-600 hover:text-stone-900'
                         }`}
                       >
                         Síntesis {yr}° Año
@@ -1076,11 +1082,11 @@ export function CurriculumExplorer({
                   </div>
                 )}
               </div>
-              <h3 className="mt-1 font-display text-lg font-bold text-slate-900">
-                Síntesis de {activeSynthesisYear}° Año para Tu Decisión (
+              <h3 className="mt-1 font-display text-lg font-bold text-stone-900">
+                Síntesis de {activeSynthesisYear}° Año para tu decisión (
                 {activeYearStats.totalTrialHours} h de práctica previa)
               </h3>
-              <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-600">
+              <p className="mt-1 max-w-3xl text-xs leading-relaxed text-stone-600">
                 {activeSynthesisYear === 1
                   ? 'Si el primer año te resulta atractivo aunque sea exigente, la tecnicatura es para vos. Si solo entusiasma la etiqueta verde pero Matemática Aplicada y Electrotecnia paralizan, conviene detectarlo antes de cursar.'
                   : activeSynthesisYear === 2
@@ -1088,15 +1094,15 @@ export function CurriculumExplorer({
                   : 'Este año explica por qué el título dice "Gestión" de Energías Renovables y no solo "Instalación". Acá está tu ventaja comparativa: la mayoría sabe poner paneles; pocos saben operar centrales, manejar normativa y convertir un proyecto en negocio.'}
               </p>
             </div>
-            <div className="shrink-0 font-mono text-xs text-slate-600 tabular-nums">
+            <div className="shrink-0 font-mono text-xs text-stone-600 tabular-nums">
               Pasos de prueba completados:{' '}
-              <strong className="text-slate-900">
+              <strong className="text-stone-900">
                 {activeYearStats.doneTrialSteps}/{activeYearStats.totalTrialSteps}
               </strong>
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
             {(activeSynthesisYear === 1
               ? YEAR1_SYNTHESIS_SIGNALS
               : activeSynthesisYear === 2
@@ -1105,9 +1111,9 @@ export function CurriculumExplorer({
             ).map((item) => (
               <div
                 key={item.signal}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-3.5"
+                className="border-b border-stone-100 pb-3"
               >
-                <p className="text-xs font-semibold text-slate-900">
+                <p className="text-xs font-semibold text-stone-900">
                   <span
                     className={`mr-1.5 font-mono ${
                       item.tone === 'positive' ? 'text-emerald-700' : 'text-rose-700'
@@ -1117,14 +1123,14 @@ export function CurriculumExplorer({
                   </span>
                   {item.signal}
                 </p>
-                <p className="mt-1 text-xs text-slate-600">{item.meaning}</p>
+                <p className="mt-1 text-xs text-stone-600">{item.meaning}</p>
               </div>
             ))}
           </div>
 
           {/* 3-Year Overview Strip */}
-          <div className="mt-6 border-t border-slate-100 pt-5">
-            <h4 className="font-mono text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="mt-5 pt-2">
+            <h4 className="font-mono text-xs font-medium text-stone-500">
               Visión de conjunto · Los 3 años en una frase
             </h4>
             <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -1141,16 +1147,16 @@ export function CurriculumExplorer({
                         onYearFilterChange(item.year);
                       }
                     }}
-                    className={`rounded-lg border p-3.5 text-left transition-colors cursor-pointer ${
+                    className={`rounded-lg border p-3.5 text-left lab-transition cursor-pointer ${
                       isActiveYear
-                        ? 'border-amber-300 bg-amber-50/70'
-                        : 'border-slate-200 bg-slate-50 hover:border-slate-300'
+                        ? 'border-amber-400 bg-amber-50/50'
+                        : 'border-stone-200 bg-[#FAFAF8] hover:border-stone-300'
                     }`}
                   >
-                    <p className="font-display text-xs font-bold text-slate-900">
+                    <p className="font-display text-xs font-bold text-stone-900">
                       {item.headline}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    <p className="mt-1 text-xs leading-relaxed text-stone-600">
                       {item.takeaway}
                     </p>
                   </button>
