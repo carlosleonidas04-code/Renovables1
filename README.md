@@ -4,32 +4,42 @@ Plataforma experimental de aprendizaje teórico-práctico, simuladores físicos 
 
 ## Contenido principal
 
-- **Explorador de las 30 materias (1°, 2° y 3° Año)**: programa por unidades, conceptos nucleares, fórmulas aplicadas, bibliografía oficial, actividades cronometradas (30–120 min), autodiagnóstico y mapa de correlatividades.
+- **Explorador de las 30 materias (1°, 2° y 3° Año)**: programa por unidades, conceptos nucleares, fórmulas aplicadas, bibliografía oficial, actividades cronometradas (30–120 min), autodiagnóstico y mapa de correlatividades. Cada materia con laboratorio abre la cátedra completa.
 - **Cátedra Experimental Integral de Electrotecnia (basada en Hernán E. Tacca, 2020)**:
   - **Módulo 1**: Fundamentos CC/CA, Ley de Ohm, protecciones PIA 16 A, strings FV y bombeo 48 V.
   - **Módulo 2**: Osciloscopio de ondas no senoidales, espectro armónico (THDV/THDI, Factor K), potencias (Budeanu, Czarnecki, Fryze) y ventaja de volumen de cobre trifásico (`1/4`).
   - **Módulo 3**: Sistemas trifásicos, secuencímetro nodal (`Ej. 2.4.1`), Kennelly `Δ→Y`, medición Aaron vs Boucherot vs Buchholtz/IEEE 1459 y transformadas (Fortescue, Clarke, Park y Akagi).
   - **Módulo 4**: Magnetismo y transformadores — ensayo virtual de Kapp (vacío/cortocircuito), lazo dinámico `B–H` bajo sesgo CC, pérdidas en núcleos (`Si-Fe`, `Ferrita MnZn`, `Polvo`, `Nanocristalino`), autotransformadores y toroide de Hopkinson.
   - **Módulo 5**: Manual interactivo por capítulos (Cap. 1–7 + Apéndices A–D), 8 problemas resueltos del libro, examen integrador de 10 preguntas.
-- **Laboratorios de Tecnologías Renovables**: Dimensionador Solar FV (curva I-V, MPPT, sombreado, Ley 27.424), Solar Térmica y Bioclimática (San Juan), Eólica y Minihidráulica (Ley del cubo, Límite de Betz, turbinas), y Centrales FV + Almacenamiento BESS (45 MW).
+- **Cátedra de Energía Solar Fotovoltaica (manual Edita)**: curva I-V y conexión a red, sistemas aislados/híbridos y mecánica (viento, dilatación), O&M y diagnóstico de fallas, programa y examen.
+- **Solar térmica y bioclimática (San Juan)** y **Central FV + almacenamiento BESS (45 MW, referencia Caucete)**.
+- **Cátedra de Energía Eólica y Minihidráulica (BUN-CA / INTI)**: ley del cubo y Betz, recurso y emplazamiento, subsistemas y LCOE, manuales y examen.
+- **Cátedra de Dibujo Técnico (IRAM 4502–4576)**: formatos y líneas, vistas y cortes, acotación y GD&T, compendio y examen.
+- **Cátedra de URE y Auditoría Energética (ANDI/BCIE y MINEM)**: cadena eléctrica y matriz argentina, factor de potencia y motores, hogar IRAM y VAN/TIR, caso y examen.
 - **Plan de Decisión en 7 Días**: cronograma diario, test diagnóstico de álgebra/unidades, matriz ponderada de compatibilidad vocacional y guía de entrevista institucional al C.E.N.T. 18.
 
 > El plan de estudio completo está en `public/assets/aistudio/Tecnicatura-en-Gesti_n-de-Energ_as-Renovables-C.E.N.T.-18-San-Juan-plan-de-estudio-robusto-y-decisi_n-en-7-d_as_e8d96197.md`.
 
 ## Bibliografía
 
+Los manuales no se versionan en el repo (derechos). Se citan desde cada cátedra.
+
 - Tacca, Hernán E. (2020), *Conceptos Básicos de Electrotecnia*, 236 pp. — edición digital de acceso público de la cátedra LABCATYP (FIUBA): [PDF](https://campusgrado.fi.uba.ar/pluginfile.php/134516/mod_folder/content/0/Conceptos%20B%C3%A1sicos%20de%20Electrotecnia_Tacca.pdf).
+- Manual de energía solar fotovoltaica Edita (Cámara de Comercio de España).
+- Guías eólicas BUN-CA e INTI.
+- Manual de auditorías energéticas ANDI/BCIE/GIZ y manual docente de URE (MINEM).
+- Normas IRAM de dibujo técnico (serie 4502–4576), citadas, no reproducidas.
 
 ## Stack técnico
 
 - **Frontend**: React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + Motion + Lucide Icons.
-- **Motores físicos y pruebas**: TypeScript puro desacoplado, tests unitarios en `node:test` (`tsx --test`).
-- **CI**: GitHub Actions (`.github/workflows/ci.yml`) — job `build` (type check + build de producción) y job `test` (suites de física y electrotecnia).
+- **Motores físicos y pruebas**: TypeScript puro desacoplado, 6 suites / 46 pruebas en `node:test` (`tsx --test`).
+- **CI**: GitHub Actions (`.github/workflows/ci.yml`) — job `build` (type check + build de producción) y job `test` (`npm test`).
 
 ## Estructura del repositorio
 
 ```text
-├── .github/workflows/ci.yml   # CI: build + tests
+├── .github/workflows/ci.yml   # CI: build + 6 suites
 ├── docs/ARQUITECTURA.md       # docs rectora: mapa de módulos y decisiones
 ├── index.html
 ├── package.json
@@ -38,8 +48,8 @@ Plataforma experimental de aprendizaje teórico-práctico, simuladores físicos 
 ├── public/assets/aistudio/    # plan de estudio (md)
 └── src/
     ├── App.tsx                # estado global (localStorage) y navegación
-    ├── components/            # secciones + electrotecnia/ + labs/
-    ├── data/                  # currícula, enriquecimiento, libro de electrotecnia
+    ├── components/            # secciones, cátedras (*MasterModule) y labs/
+    ├── data/                  # currícula, enriquecimiento, libros de cátedra
     └── utils/                 # motores físicos (TS puro) + tests
 ```
 
@@ -56,7 +66,7 @@ npm run dev
 npm run lint
 npm run build
 
-# 4. Ejecutar pruebas unitarias de física y electrotecnia
+# 4. Ejecutar las 6 suites (46 pruebas)
 npm test
 ```
 
