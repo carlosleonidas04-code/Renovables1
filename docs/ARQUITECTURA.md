@@ -72,7 +72,7 @@ Datos de cátedra (programa, casos, quiz, sin el PDF): `electrotecniaBookData.ts
 ## 6. Build y CI
 
 - Dev: `npm run dev` (puerto 3000). Verificación: `npm run lint` (`tsc --noEmit`). Producción: `npm run build`.
-- CI en GitHub Actions: job `build` (install → lint → build) y job `test` (install → `npm test`, las 12 suites). El repo no tiene lockfile: el install usa `--legacy-peer-deps`.
+- CI en GitHub Actions: job `build` (install → lint → build) y job `test` (install → `npm test`, ahora 12 suites). El comentario interno de `ci.yml` todavía dice «6 suites»: no se editó el workflow. El job no lista suites a mano; corre `npm test`. El repo no tiene lockfile: el install usa `--legacy-peer-deps`.
 - `vite.config.ts` copia `src/assets` a `dist` en el build si existe (soporte de URLs raíz-relativas): cubre las ilustraciones editoriales.
 
 ## 7. Fuera de esta fase
