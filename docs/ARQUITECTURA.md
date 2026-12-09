@@ -1,6 +1,6 @@
 # ARQUITECTURA — C.E.N.T. 18 · Laboratorio de Energías Renovables
 
-> Docs rectora del proyecto. Estado al 2026-12-08, Fase 0 (cátedras ya escritas, ahora montadas).
+> Docs rectora del proyecto. Estado al 2026-12-09, post rediseño editorial (#12): cátedras montadas + capa visual editorial.
 
 ## 1. Qué es
 
@@ -11,6 +11,7 @@ SPA educativa sin backend: aprendizaje teórico-práctico para la Tecnicatura Su
 | Sección | Componente | Qué hace |
 | --- | --- | --- |
 | Portada | `HeroSection`, `Navbar` | entrada y navegación por anclas |
+| Capa editorial | `EditorialImage` + `src/assets/images/` | ilustraciones (hero San Juan, banco FV, canal eólico/hidro Cuyo, subestación BESS) con `loading="lazy"`, caption/kicker y fallback gráfico si la imagen falla |
 | Gráficas y contexto | `ChartsContextSection` | degradación FV, caída y FP, despacho, payback |
 | Currícula | `CurriculumExplorer` + `data/curriculumData.ts`, `data/subjectEnrichment.ts` | 30 materias por año: programa, conceptos, fórmulas, bibliografía, actividades, autodiagnóstico, correlatividades. `labAnchor` abre la cátedra correspondiente |
 | Electrotecnia | `ElectrotecniaMasterModule` | ancla `ohm`. 5 pistas: Ohm/strings, armónicos, trifásica, magnetismo, manual Tacca 2020 y examen |
@@ -23,7 +24,7 @@ SPA educativa sin backend: aprendizaje teórico-práctico para la Tecnicatura Su
 | Plan 7 días | `SevenDayPlanAndDecision` | cronograma diario, test diagnóstico, matriz ponderada vocacional, guía de entrevista |
 | Contexto San Juan | `SanJuanContextAndSources` | radiación, recursos y fuentes locales |
 
-`LaboratoriesSection` renderiza las siete anclas de `LabAnchor`. Ninguna ancla del explorador deja el viewport vacío.
+`LaboratoriesSection` renderiza las siete anclas de `LabAnchor`. Ninguna ancla del explorador deja el viewport vacío. Los tokens de diseño (canvas, ink, solar, azure, nominal, alert) viven en `src/index.css`; fondo base `#FAFAF8` + paleta stone.
 
 ## 3. Motores físicos
 
@@ -52,14 +53,15 @@ Datos de cátedra (programa, casos, quiz, sin el PDF): `electrotecniaBookData.ts
 ## 5. Datos y derechos
 
 - El plan de estudio (material propio) vive en `public/assets/aistudio/`.
-- Los manuales (Tacca 2020, Edita, INTI/BUN-CA, ANDI/BCIE, MINEM, IRAM) NO se versionan. Se citan por referencia; Tacca enlaza a la edición digital pública de LABCATYP (FIUBA).
+- Los manuales (Tacca 2020, Edita, INTI/BUN-CA, ANDI/BCIE, MINEM, IRAM) NO se versionan. Se citan por referencia; Tacca enlaza a la edición digital pública de LABCATYP (FIUBA) — URLs corregidas en #12 (fuera las locales rotas `/assets/aistudio/...pdf`).
+- Las ilustraciones editoriales (4 JPG, ~4 MB en `src/assets/images/`) SÍ se versionan: decisión de la DH (2026-12-09). No son material de terceros: son piezas editoriales propias de la plataforma.
 - Sin variables de entorno ni secretos: la plataforma no llama APIs externas.
 
 ## 6. Build y CI
 
 - Dev: `npm run dev` (puerto 3000). Verificación: `npm run lint` (`tsc --noEmit`). Producción: `npm run build`.
 - CI en GitHub Actions: job `build` (install → lint → build) y job `test` (install → `npm test`, las 6 suites). El repo no tiene lockfile: el install usa `--legacy-peer-deps`.
-- `vite.config.ts` copia `src/assets` a `dist` en el build si existe (soporte de URLs raíz-relativas).
+- `vite.config.ts` copia `src/assets` a `dist` en el build si existe (soporte de URLs raíz-relativas): cubre las ilustraciones editoriales.
 
 ## 7. Fuera de esta fase
 
