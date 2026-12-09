@@ -43,68 +43,70 @@ export function EnergyAuditMasterModule() {
     useState<EnergyAuditTrackId>('chain-matrix');
 
   return (
-    <div className="space-y-4">
-      {/* Header Banner referencing both official bibliographic sources */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <p className="font-mono text-[11px] font-semibold text-emerald-700">
-            MATERIAS 3.02 Y 2.04 · CÁTEDRA EXPERIMENTAL DE AUDITORÍAS ENERGÉTICAS Y URE
-          </p>
-          <h3 className="mt-0.5 font-display text-base font-bold text-slate-900">
-            Eficiencia y Auditoría Integral — Basada en Manual ANDI/BCIE/GIZ (80 pp.) y Manual Docente MINEM Argentina (75 pp.)
-          </h3>
-          <p className="mt-0.5 text-xs text-slate-600">
-            Recorré los 4 módulos interactivos desde pérdidas en cadena eléctrica, matriz argentina y curva SADI hasta corrección de factor de potencia (ABB), variadores VFD, etiquetas IRAM y evaluación VAN/TIR.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2 shrink-0">
-          <div
-            title={AUDIT_MANUAL_REFERENCE}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 whitespace-nowrap"
-          >
-            <BookOpen className="h-3.5 w-3.5 text-emerald-700" />
-            Ref.: Manual Auditorías BCIE (80 pp.)
+    <div className="space-y-5">
+      {/* Unified Header referencing both official bibliographic sources */}
+      <div className="overflow-hidden rounded-xl border border-stone-200 bg-[#FAFAF8]">
+        <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="font-mono text-[11px] font-semibold text-emerald-700">
+              Materias 3.02 y 2.04 · Cátedra experimental de Auditorías Energéticas y URE
+            </p>
+            <h3 className="mt-0.5 font-display text-base font-bold text-stone-900">
+              Eficiencia y Auditoría Integral — Basada en Manual ANDI/BCIE/GIZ (80 pp.) y Manual Docente MINEM Argentina (75 pp.)
+            </h3>
+            <p className="mt-0.5 text-xs text-stone-600">
+              Recorré los 4 módulos interactivos desde pérdidas en cadena eléctrica, matriz argentina y curva SADI hasta corrección de factor de potencia (ABB), variadores VFD, etiquetas IRAM y evaluación VAN/TIR.
+            </p>
           </div>
 
-          <div
-            title={URE_DOCENTE_REFERENCE}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 whitespace-nowrap"
-          >
-            <BookOpen className="h-3.5 w-3.5 text-sky-700" />
-            Ref.: Manual URE MINEM (75 pp.)
-          </div>
-        </div>
-      </div>
-
-      {/* Sub-Track Selector */}
-      <div
-        role="tablist"
-        aria-label="Módulos experimentales de Auditorías Energéticas y Uso Racional"
-        className="grid grid-cols-1 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1.5 sm:grid-cols-2 lg:grid-cols-4"
-      >
-        {TRACK_TABS.map((tab) => {
-          const active = activeTrack === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTrack(tab.id)}
-              className={`rounded-lg px-3 py-2 text-left transition-colors cursor-pointer ${
-                active
-                  ? 'bg-white text-slate-900 shadow-xs ring-1 ring-emerald-700/30'
-                  : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
-              }`}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 shrink-0 text-xs text-stone-700">
+            <span
+              title={AUDIT_MANUAL_REFERENCE}
+              className="inline-flex items-center gap-1.5 font-medium"
             >
-              <span className="block text-xs font-bold">{tab.title}</span>
-              <span className="block font-mono text-[10.5px] text-slate-500">
-                {tab.subtitle}
-              </span>
-            </button>
-          );
-        })}
+              <BookOpen className="h-3.5 w-3.5 text-emerald-700" />
+              Manual Auditorías BCIE (80 pp.)
+            </span>
+            <span aria-hidden="true" className="text-stone-400">·</span>
+            <span
+              title={URE_DOCENTE_REFERENCE}
+              className="inline-flex items-center gap-1.5 font-medium"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-sky-700" />
+              Manual URE MINEM (75 pp.)
+            </span>
+          </div>
+        </div>
+
+        {/* Sub-Track Selector */}
+        <div
+          role="tablist"
+          aria-label="Módulos experimentales de Auditorías Energéticas y Uso Racional"
+          className="grid grid-cols-1 gap-1 border-t border-stone-200 bg-[#F4F4F0] p-1.5 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {TRACK_TABS.map((tab) => {
+            const active = activeTrack === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTrack(tab.id)}
+                className={`rounded-lg px-3 py-2 text-left lab-transition cursor-pointer ${
+                  active
+                    ? 'bg-white text-stone-900 shadow-xs ring-1 ring-emerald-700/35'
+                    : 'text-stone-600 hover:bg-white/70 hover:text-stone-900'
+                }`}
+              >
+                <span className="block text-xs font-bold">{tab.title}</span>
+                <span className="block font-mono text-[10.5px] text-stone-500">
+                  {tab.subtitle}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Active Track Viewport */}

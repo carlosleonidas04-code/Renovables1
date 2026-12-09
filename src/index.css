@@ -4,12 +4,26 @@
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #FAFAF8;
+  --color-paper: #F4F4F0;
+  --color-surface: #FFFFFF;
+  --color-ink: #111827;
+  --color-ink-muted: #4B5563;
+  --color-hairline: #E2E4DD;
+  --color-solar: #D97706;
+  --color-solar-deep: #B45309;
+  --color-azure: #0284C7;
+  --color-nominal: #059669;
+  --color-alert: #DC2626;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
   }
 
   h1, h2, h3, h4, .font-display {
@@ -30,17 +44,31 @@
   }
 }
 
-/* Custom subtle grid texture for laboratory viewports */
+/* Smooth laboratory transitions under 200ms budget */
+.lab-transition {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Subtle engineering graph paper texture for laboratory canvases */
 .lab-grid-bg {
+  background-color: #FAFAF8;
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    linear-gradient(to right, rgba(120, 113, 108, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 113, 108, 0.09) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
 @keyframes flow-dash {
   to {
     stroke-dashoffset: -24;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
