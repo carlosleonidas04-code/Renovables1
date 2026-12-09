@@ -16,6 +16,12 @@ Plataforma experimental de aprendizaje teórico-práctico, simuladores físicos 
 - **Cátedra de Energía Eólica y Minihidráulica (BUN-CA / INTI)**: ley del cubo y Betz, recurso y emplazamiento, subsistemas y LCOE, manuales y examen.
 - **Cátedra de Dibujo Técnico (IRAM 4502–4576)**: formatos y líneas, vistas y cortes, acotación y GD&T, compendio y examen.
 - **Cátedra de URE y Auditoría Energética (ANDI/BCIE y MINEM)**: cadena eléctrica y matriz argentina, factor de potencia y motores, hogar IRAM y VAN/TIR, caso y examen.
+- **Biomasa**: digestor rural, PCI con humedad y relación C/N (orujo, poda, estiércol). Rendimientos didácticos, no un ensayo de sustrato.
+- **Instalaciones de baja tensión**: sección, caída 3%/5% y selectividad. La tabla de corriente es didáctica; en obra manda AEA 90364.
+- **Marco jurídico**: metas de la Ley 27.191 y facturación neta de la Ley 27.424 (no es canje 1:1 de kWh).
+- **Inmótica**: coincidencia de cargas y prioridad del excedente fotovoltaico.
+- **Seguridad**: IPER, trabajo en altura desde 2 m, frontera de muy baja tensión y LOTO.
+- **Prácticas profesionalizantes**: rúbrica PPI, PPII y PPIII con corte en 7. No reemplaza el acta del instituto.
 - **Plan de Decisión en 7 Días**: cronograma diario, test diagnóstico de álgebra/unidades, matriz ponderada de compatibilidad vocacional y guía de entrevista institucional al C.E.N.T. 18.
 
 > El plan de estudio completo está en `public/assets/aistudio/Tecnicatura-en-Gesti_n-de-Energ_as-Renovables-C.E.N.T.-18-San-Juan-plan-de-estudio-robusto-y-decisi_n-en-7-d_as_e8d96197.md`.
@@ -34,13 +40,13 @@ Los manuales no se versionan en el repo (derechos). Se citan desde cada cátedra
 
 - **Frontend**: React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + Motion + Lucide Icons.
 - **Capa editorial**: tokens de diseño en `src/index.css` (fondo `#FAFAF8`, paleta solar/ink) + componente `EditorialImage` con ilustraciones propias versionadas en `src/assets/images/`.
-- **Motores físicos y pruebas**: TypeScript puro desacoplado, 6 suites / 46 pruebas en `node:test` (`tsx --test`).
+- **Motores físicos y pruebas**: TypeScript puro desacoplado, 12 suites en `node:test` (`tsx --test`).
 - **CI**: GitHub Actions (`.github/workflows/ci.yml`) — job `build` (type check + build de producción) y job `test` (`npm test`).
 
 ## Estructura del repositorio
 
 ```text
-├── .github/workflows/ci.yml   # CI: build + 6 suites
+├── .github/workflows/ci.yml   # CI: build + npm test
 ├── docs/ARQUITECTURA.md       # docs rectora: mapa de módulos y decisiones
 ├── index.html
 ├── package.json
@@ -68,7 +74,7 @@ npm run dev
 npm run lint
 npm run build
 
-# 4. Ejecutar las 6 suites (46 pruebas)
+# 4. Ejecutar las 12 suites de motores
 npm test
 ```
 

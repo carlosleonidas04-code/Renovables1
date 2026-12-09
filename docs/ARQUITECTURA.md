@@ -1,6 +1,6 @@
 # ARQUITECTURA — C.E.N.T. 18 · Laboratorio de Energías Renovables
 
-> Docs rectora del proyecto. Estado al 2026-12-09, post rediseño editorial (#12): cátedras montadas + capa visual editorial.
+> Docs rectora del proyecto. Estado al 2026-12-09: capa editorial (#12) + Fase 1 (biomasa, instalaciones, marco jurídico, inmótica, seguridad y prácticas).
 
 ## 1. Qué es
 
@@ -21,14 +21,20 @@ SPA educativa sin backend: aprendizaje teórico-práctico para la Tecnicatura Su
 | Dibujo técnico | `TechnicalDrawingMasterModule` | ancla `drawing`. 4 pistas IRAM 4502–4576 |
 | URE y auditoría | `EnergyAuditMasterModule` | ancla `ure-audit`. 4 pistas: cadena y matriz, FP/motores, hogar y VAN/TIR, manuales y examen |
 | Central + BESS | `BessCentralLab` | ancla `bess`. Parque de referencia Caucete, 45 MW |
+| Biomasa | `BiomassMasterModule` | ancla `biomass`. Digestor rural, PCI con humedad y C/N. Rendimientos didácticos FAO/INTA |
+| Instalaciones BT | `InstallationsMasterModule` | ancla `installations`. Sección, caída (3% / 5%) y selectividad. Tabla de admisible didáctica, no la AEA oficial |
+| Marco jurídico | `LegalFrameworkMasterModule` | ancla `legal`. Metas Ley 27.191 y facturación neta de la Ley 27.424 |
+| Inmótica | `DomoticsMasterModule` | ancla `domotics`. Coincidencia de cargas y prioridad del excedente FV |
+| Seguridad | `SafetyMasterModule` | ancla `safety`. IPER, umbral de 2 m, MBTS y LOTO |
+| Prácticas | `PracticumMasterModule` | ancla `practicum`. Rúbrica PPI / PPII / PPIII, corte 7. No reemplaza el acta institucional |
 | Plan 7 días | `SevenDayPlanAndDecision` | cronograma diario, test diagnóstico, matriz ponderada vocacional, guía de entrevista |
 | Contexto San Juan | `SanJuanContextAndSources` | radiación, recursos y fuentes locales |
 
-`LaboratoriesSection` renderiza las siete anclas de `LabAnchor`. Ninguna ancla del explorador deja el viewport vacío. Los tokens de diseño (canvas, ink, solar, azure, nominal, alert) viven en `src/index.css`; fondo base `#FAFAF8` + paleta stone.
+`LaboratoriesSection` renderiza las trece anclas de `LabAnchor`. Ninguna ancla del explorador deja el viewport vacío. Los tokens de diseño (canvas, ink, solar, azure, nominal, alert) viven en `src/index.css`; fondo base `#FAFAF8` + paleta stone.
 
 ## 3. Motores físicos
 
-Regla de diseño: la física vive en TS puro testeable; la UI solo presenta. Tests con `node:test` vía `tsx --test` (script `npm test`, 6 suites, 46 pruebas).
+Regla de diseño: la física y las reglas de oficio viven en TS puro testeable; la UI solo presenta. Tests con `node:test` vía `tsx --test` (script `npm test`: 12 suites).
 
 | Motor | Suite | Dominio |
 | --- | --- | --- |
@@ -38,16 +44,22 @@ Regla de diseño: la física vive en TS puro testeable; la UI solo presenta. Tes
 | `src/utils/solarManualEngine.ts` | `solarManualEngine.test.ts` (5) | inclinación, radiación, aislada/híbrida, mecánica, O&M |
 | `src/utils/technicalDrawingEngine.ts` | `technicalDrawingEngine.test.ts` (8) | formatos, escalas, líneas, GD&T, ajustes, IRAM |
 | `src/utils/windManualEngine.ts` | `windManualEngine.test.ts` (7) | densidad, estela, Rayleigh, hogar INTI, LCOE |
+| `src/utils/biomassEngine.ts` | `biomassEngine.test.ts` | PCI con humedad, C/N, digestor rural |
+| `src/utils/installationsEngine.ts` | `installationsEngine.test.ts` | sección, caída, selectividad |
+| `src/utils/legalFrameworkEngine.ts` | `legalFrameworkEngine.test.ts` | metas 27.191, vía de encuadre, factura neta |
+| `src/utils/domoticsEngine.ts` | `domoticsEngine.test.ts` | coincidencia horaria y relé de excedente |
+| `src/utils/safetyEngine.ts` | `safetyEngine.test.ts` | IPER, altura, MBTS, LOTO |
+| `src/utils/practicumEngine.ts` | `practicumEngine.test.ts` | rúbrica ponderada PPI–III |
 | `src/utils/curriculumCharts.ts` | cubierto por `energyPhysics.test.ts` | series de las gráficas de contexto |
 
-Datos de cátedra (programa, casos, quiz, sin el PDF): `electrotecniaBookData.ts`, `solarManualBookData.ts`, `windManualBookData.ts`, `technicalDrawingBookData.ts`, `energyAuditBookData.ts`.
+Datos de cátedra (programa, casos, quiz, sin el PDF): `electrotecniaBookData.ts`, `solarManualBookData.ts`, `windManualBookData.ts`, `technicalDrawingBookData.ts`, `energyAuditBookData.ts`, más `biomassBookData.ts`, `installationsBookData.ts`, `legalFrameworkBookData.ts`, `domoticsBookData.ts`, `safetyBookData.ts` y `practicumBookData.ts`.
 
 ## 4. Estado y persistencia
 
 - Estado global en `App.tsx`; persistencia en `localStorage` (sin backend, sin cuentas, sin PII):
   - `cent18_explored_subjects`, `cent18_completed_days`, `cent18_checked_questions`, `cent18_decision_scores`.
 - El explorador guarda pasos de actividad y autodiagnóstico (`cent18_year1_trial_steps`, `cent18_year1_selfcheck`).
-- Cada examen/programa de cátedra guarda su checklist propio (Tacca, solar, viento, URE, dibujo).
+- Cada examen/programa de cátedra guarda su checklist propio (Tacca, solar, viento, URE, dibujo, y las claves `cent18_biomass_modules_done`, `cent18_installations_modules_done`, `cent18_legal_modules_done`, `cent18_domotics_modules_done`, `cent18_safety_modules_done`, `cent18_practicum_modules_done`).
 - Lecturas y escrituras tolerantes a fallos (try/catch con fallback).
 
 ## 5. Datos y derechos
@@ -60,9 +72,9 @@ Datos de cátedra (programa, casos, quiz, sin el PDF): `electrotecniaBookData.ts
 ## 6. Build y CI
 
 - Dev: `npm run dev` (puerto 3000). Verificación: `npm run lint` (`tsc --noEmit`). Producción: `npm run build`.
-- CI en GitHub Actions: job `build` (install → lint → build) y job `test` (install → `npm test`, las 6 suites). El repo no tiene lockfile: el install usa `--legacy-peer-deps`.
+- CI en GitHub Actions: job `build` (install → lint → build) y job `test` (install → `npm test`, las 12 suites). El repo no tiene lockfile: el install usa `--legacy-peer-deps`.
 - `vite.config.ts` copia `src/assets` a `dist` en el build si existe (soporte de URLs raíz-relativas): cubre las ilustraciones editoriales.
 
 ## 7. Fuera de esta fase
 
-Ocho materias siguen sin cátedra propia (alfabetización, tecnología/ambiente/sociedad, PPI, socioemocionales, biomasa, marco jurídico, ética, SySO). Biomasa es el próximo motor. No hay cuentas ni rol docente: eso es Fase 3, no este repositorio.
+Siguen sin cátedra propia, a propósito: alfabetización académica, tecnología/ambiente/sociedad, habilidades socioemocionales, ética e inglés técnico. No necesitan motor. No hay cuentas ni rol docente: eso es Fase 3.
