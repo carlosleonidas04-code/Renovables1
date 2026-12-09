@@ -1,9 +1,11 @@
 import { LabAnchor } from '../data/curriculumData';
 import { ElectrotecniaMasterModule } from './ElectrotecniaMasterModule';
+import { EnergyAuditMasterModule } from './EnergyAuditMasterModule';
+import { SolarPvMasterModule } from './SolarPvMasterModule';
+import { TechnicalDrawingMasterModule } from './TechnicalDrawingMasterModule';
+import { WindHydroMasterModule } from './WindHydroMasterModule';
 import { BessCentralLab } from './labs/BessCentralLab';
-import { PvSolarLab } from './labs/PvSolarLab';
 import { ThermalBioclimaticLab } from './labs/ThermalBioclimaticLab';
-import { WindHydroLab } from './labs/WindHydroLab';
 
 interface LaboratoriesSectionProps {
   activeLab: LabAnchor;
@@ -12,11 +14,36 @@ interface LaboratoriesSectionProps {
 
 const LAB_TABS: { id: LabAnchor; label: string; yearNote: string }[] = [
   { id: 'ohm', label: '1. Electrotecnia Integral (Tacca)', yearNote: '1° Año · 5 módulos' },
-  { id: 'pv', label: '2. Solar FV y Dimensionado', yearNote: '2° Año' },
+  { id: 'pv', label: '2. Solar FV Integral (Edita)', yearNote: '2° Año · 4 módulos' },
   { id: 'thermal', label: '3. Solar Térmica y Bioclimática', yearNote: '1°/3° Año' },
-  { id: 'wind-hydro', label: '4. Eólica y Minihidráulica', yearNote: '2° Año' },
-  { id: 'bess', label: '5. Central 45 MW + BESS', yearNote: '3° Año' },
+  { id: 'wind-hydro', label: '4. Eólica y Minihidráulica', yearNote: '2° Año · 4 módulos' },
+  { id: 'drawing', label: '5. Dibujo Técnico IRAM', yearNote: '2° Año · 4 módulos' },
+  { id: 'ure-audit', label: '6. URE y Auditoría Energética', yearNote: '3° Año · 4 módulos' },
+  { id: 'bess', label: '7. Central 45 MW + BESS', yearNote: '3° Año' },
 ];
+
+function LabViewport({ activeLab }: { activeLab: LabAnchor }) {
+  switch (activeLab) {
+    case 'ohm':
+      return <ElectrotecniaMasterModule />;
+    case 'pv':
+      return <SolarPvMasterModule />;
+    case 'thermal':
+      return <ThermalBioclimaticLab />;
+    case 'wind-hydro':
+      return <WindHydroMasterModule />;
+    case 'drawing':
+      return <TechnicalDrawingMasterModule />;
+    case 'ure-audit':
+      return <EnergyAuditMasterModule />;
+    case 'bess':
+      return <BessCentralLab />;
+    default: {
+      const _exhaustive: never = activeLab;
+      return _exhaustive;
+    }
+  }
+}
 
 export function LaboratoriesSection({
   activeLab,
@@ -38,12 +65,12 @@ export function LaboratoriesSection({
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
               Modificá variables reales, observá los flujos animados y comprobá las ecuaciones que
-              vas a estudiar en los 3 años de la tecnicatura.
+              vas a estudiar en los 3 años de la tecnicatura. Cada ancla del plan de estudio abre
+              la cátedra completa, no un panel vacío.
             </p>
           </div>
         </div>
 
-        {/* Lab Selector Tabs */}
         <div
           role="tablist"
           aria-label="Selección de laboratorio experimental"
@@ -73,13 +100,8 @@ export function LaboratoriesSection({
           })}
         </div>
 
-        {/* Active Lab Viewport */}
         <div className="mt-6">
-          {activeLab === 'ohm' && <ElectrotecniaMasterModule />}
-          {activeLab === 'pv' && <PvSolarLab />}
-          {activeLab === 'thermal' && <ThermalBioclimaticLab />}
-          {activeLab === 'wind-hydro' && <WindHydroLab />}
-          {activeLab === 'bess' && <BessCentralLab />}
+          <LabViewport activeLab={activeLab} />
         </div>
       </div>
     </section>
