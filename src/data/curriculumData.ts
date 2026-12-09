@@ -7,7 +7,20 @@ export type CurriculumArea =
   | 'Gestión, Legal y Seguridad'
   | 'Práctica Profesionalizante';
 
-export type LabAnchor = 'ohm' | 'pv' | 'thermal' | 'wind-hydro' | 'bess' | 'ure-audit' | 'drawing';
+export type LabAnchor =
+  | 'ohm'
+  | 'pv'
+  | 'thermal'
+  | 'wind-hydro'
+  | 'bess'
+  | 'ure-audit'
+  | 'drawing'
+  | 'biomass'
+  | 'installations'
+  | 'legal'
+  | 'domotics'
+  | 'safety'
+  | 'practicum';
 
 export interface ResourceLink {
   label: string;
@@ -540,8 +553,8 @@ export const SUBJECTS: SubjectRecord[] = [
     theoryDeepDive:
       'Garantiza que las instalaciones renovables cumplan estándares legales de seguridad ante incendios o contactos indirectos y pasen la inspección de Energía San Juan.',
     practicalExperiment:
-      'Verificá en el Lab de Electrotecnia qué ocurre si una carga supera el calibre de la térmica sin protección adecuada.',
-    labAnchor: 'ohm',
+      'Verificá en el laboratorio de instalaciones si la sección que aguanta la corriente también aguanta la caída.',
+    labAnchor: 'installations',
     prerequisites: ['electrotecnia'],
     resources: [
       {
@@ -589,6 +602,7 @@ export const SUBJECTS: SubjectRecord[] = [
       'Cierra el primer año conectando las fórmulas de Matemática, Física y Electrotecnia con cables, borneras e instrumentos reales de medición.',
     practicalExperiment:
       'Repasá el protocolo previo al taller: verificación de puntas de prueba, categoría CAT del multímetro y lectura del esquema unifilar.',
+    labAnchor: 'practicum',
     prerequisites: ['electrotecnia', 'instalaciones-electricas'],
     resources: [
       {
@@ -868,6 +882,7 @@ export const SUBJECTS: SubjectRecord[] = [
     keyFormula: 'V_digestor = Q_carga diaria · TRH  |  Q_biogás = V_sustrato · Rend_CH4 · PCI_CH4',
     practicalExperiment:
       'Contrastá en la sección Gráficas el factor de capacidad despachable de la biomasa (60–85%) frente a fuentes intermitentes.',
+    labAnchor: 'biomass',
     prerequisites: ['quimica-aplicada', 'energias-renovables-intro'],
     resources: [
       {
@@ -1080,7 +1095,7 @@ export const SUBJECTS: SubjectRecord[] = [
       'Articula diseño eléctrico, representación gráfica, gestión de proyectos y trato con clientes o instituciones reales mediante actas formales y protocolos de puesta en marcha.',
     practicalExperiment:
       'Documentá el paso a paso de un proyecto real de 3 kWp: relevamiento, unifilar, protecciones CC/CA y protocolo de comisionado.',
-    labAnchor: 'pv',
+    labAnchor: 'practicum',
     prerequisites: ['practica-profesionalizante-1', 'energia-solar-fotovoltaica'],
     resources: [
       {
@@ -1287,7 +1302,7 @@ export const SUBJECTS: SubjectRecord[] = [
       { title: '7. Contratos energéticos', detail: 'Contratos PPA entre privados, acuerdos de O&M y contratos de obra.' },
     ],
     coreConcepts: [
-      'La Ley 27.424 habilita a un usuario residencial o pyme a inyectar excedentes FV a la red y descontarlos de su factura (medición bidireccional).',
+      'La Ley 27.424 habilita al usuario-generador a inyectar excedentes. El crédito es de facturación (precio de inyección), no un canje 1:1 de kWh.',
       'Sin habilitación normativa no hay proyecto conectable: el técnico que domina los trámites ante EPRE y la distribuidora es insustituible.',
     ],
     trialActivity: {
@@ -1305,6 +1320,7 @@ export const SUBJECTS: SubjectRecord[] = [
       'Regula metas obligatorias de cobertura renovable para grandes usuarios (>300 kW), beneficios fiscales, contratos PPA y el derecho de los usuarios-generadores a inyectar energía distribuida.',
     practicalExperiment:
       'Contrastá los requisitos de conexión de un usuario-generador residencial (<10 kW) frente a un gran usuario bajo Ley 27.191.',
+    labAnchor: 'legal',
     prerequisites: ['tecnologia-ambiente-sociedad'],
     resources: [
       {
@@ -1450,6 +1466,7 @@ export const SUBJECTS: SubjectRecord[] = [
       'En instalaciones fotovoltaicas conviven trabajo en altura y corriente continua en alta tensión (que no cruza por cero y sostiene arcos). Dominar matrices IPER, LOTO y normativa SRT abre la puerta a contratos en grandes parques.',
     practicalExperiment:
       'Diseñá la secuencia de 5 pasos de desconexión segura (LOTO) para intervenir un inversor string sin riesgo de arco CC.',
+    labAnchor: 'safety',
     prerequisites: ['instalaciones-electricas', 'practica-profesionalizante-2'],
     resources: [
       {
@@ -1501,8 +1518,8 @@ export const SUBJECTS: SubjectRecord[] = [
     theoryDeepDive:
       'Conecta inversores Modbus, medidores inteligentes y cargas diferibles (termotanques eléctricos, bombas de riego/pileta, cargadores VE) para maximizar la tasa de autoconsumo en tiempo real.',
     practicalExperiment:
-      'Simulá en el Lab BESS cómo desplazar cargas hacia las horas solares (11–16 h) reduce el vertimiento y mejora la independencia de la red.',
-    labAnchor: 'bess',
+      'Simulá en el laboratorio de inmótica cómo desplazar cargas hacia las horas solares reduce el vertimiento.',
+    labAnchor: 'domotics',
     prerequisites: ['instalaciones-electricas', 'informatica-aplicada'],
     resources: [
       {
@@ -1602,7 +1619,7 @@ export const SUBJECTS: SubjectRecord[] = [
       'Cierra la tecnicatura uniendo diagnóstico del recurso, ingeniería básica, planos, evaluación económica, marco regulatorio, seguridad y gestión territorial en un caso real defendible profesionalmente.',
     practicalExperiment:
       'Integrá un caso de cierre combinando auditoría de eficiencia (URE) + sistema FV dimensionado + automatización de cargas (Inmótica).',
-    labAnchor: 'bess',
+    labAnchor: 'practicum',
     prerequisites: ['practica-profesionalizante-2', 'gestion-centrales-renovables'],
     resources: [
       {

@@ -1,6 +1,12 @@
 import { LabAnchor } from '../data/curriculumData';
+import { BiomassMasterModule } from './biomass/BiomassMasterModule';
 import { ElectrotecniaMasterModule } from './ElectrotecniaMasterModule';
 import { EnergyAuditMasterModule } from './EnergyAuditMasterModule';
+import { DomoticsMasterModule } from './domotics/DomoticsMasterModule';
+import { InstallationsMasterModule } from './installations/InstallationsMasterModule';
+import { LegalFrameworkMasterModule } from './legal/LegalFrameworkMasterModule';
+import { PracticumMasterModule } from './practicum/PracticumMasterModule';
+import { SafetyMasterModule } from './safety/SafetyMasterModule';
 import { SolarPvMasterModule } from './SolarPvMasterModule';
 import { TechnicalDrawingMasterModule } from './TechnicalDrawingMasterModule';
 import { WindHydroMasterModule } from './WindHydroMasterModule';
@@ -20,6 +26,12 @@ const LAB_TABS: { id: LabAnchor; label: string; yearNote: string }[] = [
   { id: 'drawing', label: '5. Dibujo Técnico IRAM', yearNote: '2° Año · 4 módulos' },
   { id: 'ure-audit', label: '6. URE y Auditoría Energética', yearNote: '3° Año · 4 módulos' },
   { id: 'bess', label: '7. Central 45 MW + BESS', yearNote: '3° Año' },
+  { id: 'biomass', label: '8. Biomasa y biogás', yearNote: '2° Año · Cuyo' },
+  { id: 'installations', label: '9. Instalaciones BT', yearNote: '1° Año · AEA' },
+  { id: 'legal', label: '10. Marco jurídico', yearNote: '3° Año · 27.191 / 27.424' },
+  { id: 'domotics', label: '11. Inmótica', yearNote: '3° Año' },
+  { id: 'safety', label: '12. Seguridad e IPER', yearNote: '3° Año' },
+  { id: 'practicum', label: '13. Prácticas PPI–III', yearNote: 'Rúbrica · corte 7' },
 ];
 
 function LabViewport({ activeLab }: { activeLab: LabAnchor }) {
@@ -38,6 +50,18 @@ function LabViewport({ activeLab }: { activeLab: LabAnchor }) {
       return <EnergyAuditMasterModule />;
     case 'bess':
       return <BessCentralLab />;
+    case 'biomass':
+      return <BiomassMasterModule />;
+    case 'installations':
+      return <InstallationsMasterModule />;
+    case 'legal':
+      return <LegalFrameworkMasterModule />;
+    case 'domotics':
+      return <DomoticsMasterModule />;
+    case 'safety':
+      return <SafetyMasterModule />;
+    case 'practicum':
+      return <PracticumMasterModule />;
     default: {
       const _exhaustive: never = activeLab;
       return _exhaustive;
@@ -70,7 +94,7 @@ export function LaboratoriesSection({
             </p>
           </div>
           <span className="font-mono text-xs text-stone-500 tabular-nums shrink-0">
-            7 cátedras experimentales activas
+            13 cátedras experimentales activas
           </span>
         </div>
 
