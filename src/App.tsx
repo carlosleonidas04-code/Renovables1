@@ -6,13 +6,17 @@ import { LaboratoriesSection } from './components/LaboratoriesSection';
 import { Navbar } from './components/Navbar';
 import { SanJuanContextAndSources } from './components/SanJuanContextAndSources';
 import { SevenDayPlanAndDecision } from './components/SevenDayPlanAndDecision';
+import { TeacherDesk } from './components/TeacherDesk';
 import { LabAnchor, SUBJECTS, YearNumber } from './data/curriculumData';
+import { CampusRole, DeskFicha, parseFichas, parseRole } from './utils/teacherDeskEngine';
 
 const STORAGE_KEYS = {
   explored: 'cent18_explored_subjects',
   days: 'cent18_completed_days',
   questions: 'cent18_checked_questions',
   decision: 'cent18_decision_scores',
+  role: 'cent18_role',
+  fichas: 'cent18_teacher_fichas',
 };
 
 function loadJson<T>(key: string, fallback: T): T {
@@ -46,6 +50,8 @@ export default function App() {
       cost: 4,
     })
   );
+  const [role, setRole] = useState<CampusRole>(() => parseRole(loadJson(STORAGE_KEYS.role, 'alumno')));
+  const [fichas, setFichas] = useState<DeskFicha[]>(() => parseFichas(loadJson(STORAGE_KEYS.fichas, [])));
 
   useEffect(() => {
     try {
@@ -97,6 +103,22 @@ export default function App() {
     );
   };
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.role, role);
+    } catch {
+      // ignore
+    }
+  }, [role]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.fichas, JSON.stringify(fichas));
+    } catch {
+      // ignore
+    }
+  }, [fichas]);
+
   const handleUpdateDecisionScore = (id: string, score: number) => {
     setDecisionScores((prev) => ({ ...prev, [id]: score }));
   };
@@ -119,7 +141,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#FAFAF8] text-stone-900">
-      <Navbar onJumpToLab={jumpToLab} />
+      <Navbar onJumpToLab={jumpToLab} role={role} onRoleChange={setRole} />
 
       <main>
         <HeroSection
@@ -138,6 +160,8 @@ export default function App() {
         />
 
         <LaboratoriesSection activeLab={activeLab} onSelectLab={setActiveLab} />
+
+        {role === 'docente' && <TeacherDesk fichas={fichas} onChange={setFichas} />}
 
         <ChartsContextSection />
 

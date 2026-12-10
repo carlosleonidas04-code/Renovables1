@@ -1,6 +1,6 @@
 # ARQUITECTURA — C.E.N.T. 18 · Laboratorio de Energías Renovables
 
-> Docs rectora del proyecto. Estado al 2026-12-09: Fase 2 (térmica y BESS como cátedra, recorrido local de las 13 anclas).
+> Docs rectora del proyecto. Estado al 2026-12-10: Fase 3 (mesa docente en esta máquina, sin cuenta).
 
 ## 1. Qué es
 
@@ -27,6 +27,7 @@ SPA educativa sin backend: aprendizaje teórico-práctico para la Tecnicatura Su
 | Inmótica | `DomoticsMasterModule` | ancla `domotics`. Coincidencia de cargas y prioridad del excedente FV |
 | Seguridad | `SafetyMasterModule` | ancla `safety`. IPER, umbral de 2 m, MBTS y LOTO |
 | Prácticas | `PracticumMasterModule` | ancla `practicum`. Rúbrica PPI / PPII / PPIII, corte 7. No reemplaza el acta institucional |
+| Mesa docente | `TeacherDesk` | rol local. Hasta 8 fichas numeradas, sin nombre. Visible solo si esta máquina está en «Docente» |
 | Plan 7 días | `SevenDayPlanAndDecision` | cronograma diario, test diagnóstico, matriz ponderada vocacional, guía de entrevista |
 | Contexto San Juan | `SanJuanContextAndSources` | radiación, recursos y fuentes locales |
 
@@ -34,7 +35,7 @@ SPA educativa sin backend: aprendizaje teórico-práctico para la Tecnicatura Su
 
 ## 3. Motores físicos
 
-Regla de diseño: la física y las reglas de oficio viven en TS puro testeable; la UI solo presenta. Tests con `node:test` vía `tsx --test` (script `npm test`: 15 suites).
+Regla de diseño: la física y las reglas de oficio viven en TS puro testeable; la UI solo presenta. Tests con `node:test` vía `tsx --test` (script `npm test`: 16 suites).
 
 | Motor | Suite | Dominio |
 | --- | --- | --- |
@@ -53,17 +54,19 @@ Regla de diseño: la física y las reglas de oficio viven en TS puro testeable; 
 | `src/utils/thermalCampusEngine.ts` | `thermalCampusEngine.test.ts` | altitud solar, alero, recta del colector, UA |
 | `src/utils/bessCampusEngine.ts` | `bessCampusEngine.test.ts` | V·Ah·DoD, autonomía, recorte evitado |
 | `src/utils/campusProgress.ts` | `campusProgress.test.ts` | recorrido local de las 13 anclas |
+| `src/utils/teacherDeskEngine.ts` | `teacherDeskEngine.test.ts` | fichas de mesa, tope, texto que no es acta |
 | `src/utils/curriculumCharts.ts` | cubierto por `energyPhysics.test.ts` | series de las gráficas de contexto |
 
 Datos de cátedra (programa, casos, quiz, sin el PDF): los libros ya citados, más `thermalBookData.ts` y `bessBookData.ts`.
 
 ## 4. Estado y persistencia
 
-- Estado global en `App.tsx`; persistencia en `localStorage` (sin backend, sin cuentas, sin PII):
+- Estado global en `App.tsx`; persistencia en `localStorage` (sin backend y sin login):
   - `cent18_explored_subjects`, `cent18_completed_days`, `cent18_checked_questions`, `cent18_decision_scores`.
 - El explorador guarda pasos de actividad y autodiagnóstico (`cent18_year1_trial_steps`, `cent18_year1_selfcheck`).
 - Cada examen guarda su checklist (`cent18_tacca_chapters_done`, `cent18_edita_solar_chapters_done`, `cent18_wind_modules_done`, `cent18-drawing-completed-modules`, `cent18_ure_audit_modules_done`, `cent18_biomass_modules_done`, `cent18_installations_modules_done`, `cent18_legal_modules_done`, `cent18_domotics_modules_done`, `cent18_safety_modules_done`, `cent18_practicum_modules_done`, `cent18_thermal_modules_done`, `cent18_bess_modules_done`).
 - El recorrido (`CampusProgressStrip`) lee esas claves. No hay cuenta: vive solo en este navegador.
+- La mesa docente guarda `cent18_role` (`alumno` o `docente`) y `cent18_teacher_fichas` (como máximo 8, sin nombre ni documento). Pasar a docente no pide contraseña: cualquiera en esta máquina puede hacerlo.
 - Lecturas y escrituras tolerantes a fallos (try/catch con fallback).
 
 ## 5. Datos y derechos
@@ -76,9 +79,9 @@ Datos de cátedra (programa, casos, quiz, sin el PDF): los libros ya citados, m�
 ## 6. Build y CI
 
 - Dev: `npm run dev` (puerto 3000). Verificación: `npm run lint` (`tsc --noEmit`). Producción: `npm run build`.
-- CI en GitHub Actions: job `build` (install → lint → build) y job `test` (install → `npm test`, ahora 15 suites). El comentario interno de `ci.yml` todavía dice «6 suites»: no se editó el workflow. El job no lista suites a mano; corre `npm test`. El repo no tiene lockfile: el install usa `--legacy-peer-deps`.
+- CI en GitHub Actions: job `build` (install → lint → build) y job `test` (install → `npm test`, ahora 16 suites). El comentario de `ci.yml` quedó en 15 suites / 77 tras #16; este cambio no edita el workflow. El job corre `npm test`. El repo no tiene lockfile: el install usa `--legacy-peer-deps`.
 - `vite.config.ts` copia `src/assets` a `dist` en el build si existe (soporte de URLs raíz-relativas): cubre las ilustraciones editoriales.
 
 ## 7. Fuera de esta fase
 
-Siguen sin cátedra propia, a propósito: alfabetización académica, tecnología/ambiente/sociedad, habilidades socioemocionales, ética e inglés técnico. No necesitan motor. No hay cuentas ni rol docente: eso es Fase 3.
+Siguen sin cátedra propia, a propósito: alfabetización académica, tecnología/ambiente/sociedad, habilidades socioemocionales, ética e inglés técnico. No necesitan motor. Una cuenta de verdad (login, cohorte, acta del instituto) sigue afuera: esta mesa no la reemplaza.
