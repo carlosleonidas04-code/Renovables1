@@ -34,7 +34,7 @@ export function BessCentralLab() {
           <div className="p-4 sm:p-5 lg:col-span-8 flex flex-col justify-between">
             <div>
               <p className="font-mono text-[11px] font-semibold text-emerald-700">
-                Materia 3.04 · Operación de centrales renovables e inmótica
+                Materia 3.01 · Gestión de centrales renovables
               </p>
               <h3 className="mt-0.5 font-display text-base font-bold text-stone-900">
                 Central Solar 45 MW (Modelo Caucete) + Almacenamiento BESS en Contenedores LFP

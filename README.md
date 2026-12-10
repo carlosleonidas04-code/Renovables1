@@ -12,7 +12,9 @@ Plataforma experimental de aprendizaje teórico-práctico, simuladores físicos 
   - **Módulo 4**: Magnetismo y transformadores — ensayo virtual de Kapp (vacío/cortocircuito), lazo dinámico `B–H` bajo sesgo CC, pérdidas en núcleos (`Si-Fe`, `Ferrita MnZn`, `Polvo`, `Nanocristalino`), autotransformadores y toroide de Hopkinson.
   - **Módulo 5**: Manual interactivo por capítulos (Cap. 1–7 + Apéndices A–D), 8 problemas resueltos del libro, examen integrador de 10 preguntas.
 - **Cátedra de Energía Solar Fotovoltaica (manual Edita)**: curva I-V y conexión a red, sistemas aislados/híbridos y mecánica (viento, dilatación), O&M y diagnóstico de fallas, programa y examen.
-- **Solar térmica y bioclimática (San Juan)** y **Central FV + almacenamiento BESS (45 MW, referencia Caucete)**.
+- **Solar térmica y bioclimática (San Juan)**: altitud de mediodía, alero, pérdida de la envolvente y recta del colector, más el termotanque del laboratorio.
+- **Central FV + BESS (45 MW, referencia Caucete)**: banco LiFePO₄ (V·Ah·DoD) y recorte del modelo de planta. El despacho horario sigue en el laboratorio de la central.
+- **Recorrido**: las 13 cátedras muestran, en este navegador, cuántos bloques del programa ya se marcaron. No hay cuenta.
 - **Cátedra de Energía Eólica y Minihidráulica (BUN-CA / INTI)**: ley del cubo y Betz, recurso y emplazamiento, subsistemas y LCOE, manuales y examen.
 - **Cátedra de Dibujo Técnico (IRAM 4502–4576)**: formatos y líneas, vistas y cortes, acotación y GD&T, compendio y examen.
 - **Cátedra de URE y Auditoría Energética (ANDI/BCIE y MINEM)**: cadena eléctrica y matriz argentina, factor de potencia y motores, hogar IRAM y VAN/TIR, caso y examen.
@@ -40,7 +42,7 @@ Los manuales no se versionan en el repo (derechos). Se citan desde cada cátedra
 
 - **Frontend**: React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + Motion + Lucide Icons.
 - **Capa editorial**: tokens de diseño en `src/index.css` (fondo `#FAFAF8`, paleta solar/ink) + componente `EditorialImage` con ilustraciones propias versionadas en `src/assets/images/`.
-- **Motores físicos y pruebas**: TypeScript puro desacoplado, 12 suites en `node:test` (`tsx --test`).
+- **Motores físicos y pruebas**: TypeScript puro desacoplado, 15 suites en `node:test` (`tsx --test`).
 - **CI**: GitHub Actions (`.github/workflows/ci.yml`) — job `build` (type check + build de producción) y job `test` (`npm test`).
 
 ## Estructura del repositorio
@@ -74,7 +76,7 @@ npm run dev
 npm run lint
 npm run build
 
-# 4. Ejecutar las 12 suites de motores
+# 4. Ejecutar las 15 suites de motores
 npm test
 ```
 

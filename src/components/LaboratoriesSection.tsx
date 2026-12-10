@@ -1,5 +1,7 @@
 import { LabAnchor } from '../data/curriculumData';
+import { BessMasterModule } from './bess/BessMasterModule';
 import { BiomassMasterModule } from './biomass/BiomassMasterModule';
+import { CampusProgressStrip } from './campus/CampusProgressStrip';
 import { ElectrotecniaMasterModule } from './ElectrotecniaMasterModule';
 import { EnergyAuditMasterModule } from './EnergyAuditMasterModule';
 import { DomoticsMasterModule } from './domotics/DomoticsMasterModule';
@@ -10,8 +12,7 @@ import { SafetyMasterModule } from './safety/SafetyMasterModule';
 import { SolarPvMasterModule } from './SolarPvMasterModule';
 import { TechnicalDrawingMasterModule } from './TechnicalDrawingMasterModule';
 import { WindHydroMasterModule } from './WindHydroMasterModule';
-import { BessCentralLab } from './labs/BessCentralLab';
-import { ThermalBioclimaticLab } from './labs/ThermalBioclimaticLab';
+import { ThermalMasterModule } from './thermal/ThermalMasterModule';
 
 interface LaboratoriesSectionProps {
   activeLab: LabAnchor;
@@ -41,7 +42,7 @@ function LabViewport({ activeLab }: { activeLab: LabAnchor }) {
     case 'pv':
       return <SolarPvMasterModule />;
     case 'thermal':
-      return <ThermalBioclimaticLab />;
+      return <ThermalMasterModule />;
     case 'wind-hydro':
       return <WindHydroMasterModule />;
     case 'drawing':
@@ -49,7 +50,7 @@ function LabViewport({ activeLab }: { activeLab: LabAnchor }) {
     case 'ure-audit':
       return <EnergyAuditMasterModule />;
     case 'bess':
-      return <BessCentralLab />;
+      return <BessMasterModule />;
     case 'biomass':
       return <BiomassMasterModule />;
     case 'installations':
@@ -97,6 +98,8 @@ export function LaboratoriesSection({
             13 cátedras experimentales activas
           </span>
         </div>
+
+        <CampusProgressStrip activeLab={activeLab} onSelectLab={onSelectLab} />
 
         {/* Clean segmented laboratory selector bar (balanced 4+3 wrap, zero truncation) */}
         <div

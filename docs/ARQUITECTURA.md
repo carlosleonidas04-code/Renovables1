@@ -1,6 +1,6 @@
 # ARQUITECTURA — C.E.N.T. 18 · Laboratorio de Energías Renovables
 
-> Docs rectora del proyecto. Estado al 2026-12-09: capa editorial (#12) + Fase 1 (biomasa, instalaciones, marco jurídico, inmótica, seguridad y prácticas).
+> Docs rectora del proyecto. Estado al 2026-12-09: Fase 2 (térmica y BESS como cátedra, recorrido local de las 13 anclas).
 
 ## 1. Qué es
 
@@ -16,11 +16,11 @@ SPA educativa sin backend: aprendizaje teórico-práctico para la Tecnicatura Su
 | Currícula | `CurriculumExplorer` + `data/curriculumData.ts`, `data/subjectEnrichment.ts` | 30 materias por año: programa, conceptos, fórmulas, bibliografía, actividades, autodiagnóstico, correlatividades. `labAnchor` abre la cátedra correspondiente |
 | Electrotecnia | `ElectrotecniaMasterModule` | ancla `ohm`. 5 pistas: Ohm/strings, armónicos, trifásica, magnetismo, manual Tacca 2020 y examen |
 | Solar FV | `SolarPvMasterModule` | ancla `pv`. 4 pistas: curva I-V (incluye `PvSolarLab`), aislada/mecánica, O&M, manual Edita y examen |
-| Térmica y bioclimática | `ThermalBioclimaticLab` | ancla `thermal` |
+| Térmica y bioclimática | `ThermalMasterModule` | ancla `thermal`. Altitud 31,5° S, alero, UA y recta del colector. Incluye `ThermalBioclimaticLab` |
 | Eólica y minihidráulica | `WindHydroMasterModule` | ancla `wind-hydro`. 4 pistas: v³/Betz/hidro (incluye `WindHydroLab`), recurso INTI, BOS/LCOE, manuales y examen |
 | Dibujo técnico | `TechnicalDrawingMasterModule` | ancla `drawing`. 4 pistas IRAM 4502–4576 |
 | URE y auditoría | `EnergyAuditMasterModule` | ancla `ure-audit`. 4 pistas: cadena y matriz, FP/motores, hogar y VAN/TIR, manuales y examen |
-| Central + BESS | `BessCentralLab` | ancla `bess`. Parque de referencia Caucete, 45 MW |
+| Central + BESS | `BessMasterModule` | ancla `bess`. Banco LiFePO₄ (V·Ah·DoD) y recorte del modelo Caucete. Incluye `BessCentralLab` |
 | Biomasa | `BiomassMasterModule` | ancla `biomass`. Digestor rural, PCI con humedad y C/N. Rendimientos didácticos FAO/INTA |
 | Instalaciones BT | `InstallationsMasterModule` | ancla `installations`. Sección, caída (3% / 5%) y selectividad. Tabla de admisible didáctica, no la AEA oficial |
 | Marco jurídico | `LegalFrameworkMasterModule` | ancla `legal`. Metas Ley 27.191 y facturación neta de la Ley 27.424 |
@@ -30,11 +30,11 @@ SPA educativa sin backend: aprendizaje teórico-práctico para la Tecnicatura Su
 | Plan 7 días | `SevenDayPlanAndDecision` | cronograma diario, test diagnóstico, matriz ponderada vocacional, guía de entrevista |
 | Contexto San Juan | `SanJuanContextAndSources` | radiación, recursos y fuentes locales |
 
-`LaboratoriesSection` renderiza las trece anclas de `LabAnchor`. Ninguna ancla del explorador deja el viewport vacío. Los tokens de diseño (canvas, ink, solar, azure, nominal, alert) viven en `src/index.css`; fondo base `#FAFAF8` + paleta stone.
+`LaboratoriesSection` renderiza las trece anclas de `LabAnchor` y, arriba, el recorrido de este navegador (`CampusProgressStrip`). Ninguna ancla del explorador deja el viewport vacío. Los tokens de diseño (canvas, ink, solar, azure, nominal, alert) viven en `src/index.css`; fondo base `#FAFAF8` + paleta stone.
 
 ## 3. Motores físicos
 
-Regla de diseño: la física y las reglas de oficio viven en TS puro testeable; la UI solo presenta. Tests con `node:test` vía `tsx --test` (script `npm test`: 12 suites).
+Regla de diseño: la física y las reglas de oficio viven en TS puro testeable; la UI solo presenta. Tests con `node:test` vía `tsx --test` (script `npm test`: 15 suites).
 
 | Motor | Suite | Dominio |
 | --- | --- | --- |
@@ -50,16 +50,20 @@ Regla de diseño: la física y las reglas de oficio viven en TS puro testeable; 
 | `src/utils/domoticsEngine.ts` | `domoticsEngine.test.ts` | coincidencia horaria y relé de excedente |
 | `src/utils/safetyEngine.ts` | `safetyEngine.test.ts` | IPER, altura, MBTS, LOTO |
 | `src/utils/practicumEngine.ts` | `practicumEngine.test.ts` | rúbrica ponderada PPI–III |
+| `src/utils/thermalCampusEngine.ts` | `thermalCampusEngine.test.ts` | altitud solar, alero, recta del colector, UA |
+| `src/utils/bessCampusEngine.ts` | `bessCampusEngine.test.ts` | V·Ah·DoD, autonomía, recorte evitado |
+| `src/utils/campusProgress.ts` | `campusProgress.test.ts` | recorrido local de las 13 anclas |
 | `src/utils/curriculumCharts.ts` | cubierto por `energyPhysics.test.ts` | series de las gráficas de contexto |
 
-Datos de cátedra (programa, casos, quiz, sin el PDF): `electrotecniaBookData.ts`, `solarManualBookData.ts`, `windManualBookData.ts`, `technicalDrawingBookData.ts`, `energyAuditBookData.ts`, más `biomassBookData.ts`, `installationsBookData.ts`, `legalFrameworkBookData.ts`, `domoticsBookData.ts`, `safetyBookData.ts` y `practicumBookData.ts`.
+Datos de cátedra (programa, casos, quiz, sin el PDF): los libros ya citados, más `thermalBookData.ts` y `bessBookData.ts`.
 
 ## 4. Estado y persistencia
 
 - Estado global en `App.tsx`; persistencia en `localStorage` (sin backend, sin cuentas, sin PII):
   - `cent18_explored_subjects`, `cent18_completed_days`, `cent18_checked_questions`, `cent18_decision_scores`.
 - El explorador guarda pasos de actividad y autodiagnóstico (`cent18_year1_trial_steps`, `cent18_year1_selfcheck`).
-- Cada examen/programa de cátedra guarda su checklist propio (Tacca, solar, viento, URE, dibujo, y las claves `cent18_biomass_modules_done`, `cent18_installations_modules_done`, `cent18_legal_modules_done`, `cent18_domotics_modules_done`, `cent18_safety_modules_done`, `cent18_practicum_modules_done`).
+- Cada examen guarda su checklist (`cent18_tacca_chapters_done`, `cent18_edita_solar_chapters_done`, `cent18_wind_modules_done`, `cent18-drawing-completed-modules`, `cent18_ure_audit_modules_done`, `cent18_biomass_modules_done`, `cent18_installations_modules_done`, `cent18_legal_modules_done`, `cent18_domotics_modules_done`, `cent18_safety_modules_done`, `cent18_practicum_modules_done`, `cent18_thermal_modules_done`, `cent18_bess_modules_done`).
+- El recorrido (`CampusProgressStrip`) lee esas claves. No hay cuenta: vive solo en este navegador.
 - Lecturas y escrituras tolerantes a fallos (try/catch con fallback).
 
 ## 5. Datos y derechos
@@ -72,7 +76,7 @@ Datos de cátedra (programa, casos, quiz, sin el PDF): `electrotecniaBookData.ts
 ## 6. Build y CI
 
 - Dev: `npm run dev` (puerto 3000). Verificación: `npm run lint` (`tsc --noEmit`). Producción: `npm run build`.
-- CI en GitHub Actions: job `build` (install → lint → build) y job `test` (install → `npm test`, ahora 12 suites). El comentario interno de `ci.yml` todavía dice «6 suites»: no se editó el workflow. El job no lista suites a mano; corre `npm test`. El repo no tiene lockfile: el install usa `--legacy-peer-deps`.
+- CI en GitHub Actions: job `build` (install → lint → build) y job `test` (install → `npm test`, ahora 15 suites). El comentario interno de `ci.yml` todavía dice «6 suites»: no se editó el workflow. El job no lista suites a mano; corre `npm test`. El repo no tiene lockfile: el install usa `--legacy-peer-deps`.
 - `vite.config.ts` copia `src/assets` a `dist` en el build si existe (soporte de URLs raíz-relativas): cubre las ilustraciones editoriales.
 
 ## 7. Fuera de esta fase
