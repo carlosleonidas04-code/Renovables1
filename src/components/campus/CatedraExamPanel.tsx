@@ -30,6 +30,7 @@ export function CatedraExamPanel({
   useEffect(() => {
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(done));
+      window.dispatchEvent(new Event('cent18-progress'));
     } catch {
       // ignore quota
     }
