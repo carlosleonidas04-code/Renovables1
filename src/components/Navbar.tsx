@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { CampusRole } from '../utils/teacherDeskEngine';
 
 interface NavbarProps {
   onJumpToLab: (labId: 'pv') => void;
+  role: CampusRole;
+  onRoleChange: (role: CampusRole) => void;
 }
 
-export function Navbar({ onJumpToLab }: NavbarProps) {
+export function Navbar({ onJumpToLab, role, onRoleChange }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
@@ -14,6 +17,7 @@ export function Navbar({ onJumpToLab }: NavbarProps) {
     { href: '#graficas', label: 'Gráficas' },
     { href: '#itinerario', label: 'Plan 7 Días' },
     { href: '#contexto', label: 'San Juan' },
+    ...(role === 'docente' ? [{ href: '#mesa', label: 'Mesa' }] : []),
   ];
 
   return (
@@ -45,6 +49,30 @@ export function Navbar({ onJumpToLab }: NavbarProps) {
 
         {/* Zone 3: Single primary action */}
         <div className="flex items-center gap-3 shrink-0">
+          <div
+            role="group"
+            aria-label="Rol en esta máquina"
+            className="flex rounded-lg border border-stone-200 bg-white p-0.5"
+          >
+            {(
+              [
+                ['alumno', 'Alumno'],
+                ['docente', 'Docente'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={role === id}
+                onClick={() => onRoleChange(id)}
+                className={`rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                  role === id ? 'bg-stone-900 text-white' : 'text-stone-600'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             onClick={() => onJumpToLab('pv')}

@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/utils/energyPhysics.test.ts src/utils/electrotecniaEngine.test.ts src/utils/energyAuditEngine.test.ts src/utils/solarManualEngine.test.ts src/utils/technicalDrawingEngine.test.ts src/utils/windManualEngine.test.ts src/utils/biomassEngine.test.ts src/utils/installationsEngine.test.ts src/utils/legalFrameworkEngine.test.ts src/utils/domoticsEngine.test.ts src/utils/safetyEngine.test.ts src/utils/practicumEngine.test.ts src/utils/thermalCampusEngine.test.ts src/utils/bessCampusEngine.test.ts src/utils/campusProgress.test.ts"
+    "test": "tsx --test src/utils/energyPhysics.test.ts src/utils/electrotecniaEngine.test.ts src/utils/energyAuditEngine.test.ts src/utils/solarManualEngine.test.ts src/utils/technicalDrawingEngine.test.ts src/utils/windManualEngine.test.ts src/utils/biomassEngine.test.ts src/utils/installationsEngine.test.ts src/utils/legalFrameworkEngine.test.ts src/utils/domoticsEngine.test.ts src/utils/safetyEngine.test.ts src/utils/practicumEngine.test.ts src/utils/thermalCampusEngine.test.ts src/utils/bessCampusEngine.test.ts src/utils/campusProgress.test.ts src/utils/teacherDeskEngine.test.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
