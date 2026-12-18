@@ -1,182 +1,142 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChartsContextSection } from './components/ChartsContextSection';
-import { CurriculumExplorer } from './components/CurriculumExplorer';
-import { HeroSection } from './components/HeroSection';
-import { LaboratoriesSection } from './components/LaboratoriesSection';
-import { Navbar } from './components/Navbar';
+import { LaboratoriesSection, LAB_TABS } from './components/LaboratoriesSection';
 import { SanJuanContextAndSources } from './components/SanJuanContextAndSources';
 import { SevenDayPlanAndDecision } from './components/SevenDayPlanAndDecision';
 import { TeacherDesk } from './components/TeacherDesk';
-import { LabAnchor, SUBJECTS, YearNumber } from './data/curriculumData';
+import { LabAnchor, YearNumber } from './data/curriculumData';
+import { useStoredState } from './hooks/useStoredState';
+import { ScreenHeader, CampusShell } from './screens/CampusShell';
+import { CAMPUS_KEYS, CampusActions, CampusData, parseQuizMap, parseStringMap } from './screens/campusState';
+import { CareerScreen } from './screens/CareerScreen';
+import { HomeScreen } from './screens/HomeScreen';
+import { IntegradorScreen } from './screens/IntegradorScreen';
+import { ProgressScreen } from './screens/ProgressScreen';
+import { SubjectScreen } from './screens/SubjectScreen';
+import { CampusRoute, parseRoute, routeHref } from './utils/campusRoute';
+import { MomentMap, parseMomentMap, parseStatusMap, StatusMap, toggleMoment } from './utils/studyPath';
 import { CampusRole, DeskFicha, parseFichas, parseRole } from './utils/teacherDeskEngine';
 
-const STORAGE_KEYS = {
-  explored: 'cent18_explored_subjects',
+const ORIENTATION_KEYS = {
   days: 'cent18_completed_days',
   questions: 'cent18_checked_questions',
   decision: 'cent18_decision_scores',
-  role: 'cent18_role',
-  fichas: 'cent18_teacher_fichas',
 };
 
-function loadJson<T>(key: string, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
+const numberList = (raw: unknown) => (Array.isArray(raw) ? raw.filter((n): n is number => Number.isFinite(n)) : []);
+
+function useHashRoute(): CampusRoute {
+  const [route, setRoute] = useState<CampusRoute>(() => parseRoute(window.location.hash));
+  useEffect(() => {
+    const onHash = () => {
+      setRoute(parseRoute(window.location.hash));
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  return route;
 }
 
 export default function App() {
-  const [selectedYearFilter, setSelectedYearFilter] = useState<YearNumber | 'all'>('all');
-  const [activeLab, setActiveLab] = useState<LabAnchor>('ohm');
+  const route = useHashRoute();
 
-  const [exploredIds, setExploredIds] = useState<string[]>(() =>
-    loadJson<string[]>(STORAGE_KEYS.explored, ['electrotecnia', 'energia-solar-fotovoltaica'])
+  const [statuses, setStatuses] = useStoredState<StatusMap>(CAMPUS_KEYS.statuses, {}, parseStatusMap);
+  const [moments, setMoments] = useStoredState<MomentMap>(CAMPUS_KEYS.moments, {}, parseMomentMap);
+  const [aportes, setAportes] = useStoredState<Record<string, string>>(CAMPUS_KEYS.aportes, {}, parseStringMap);
+  const [quiz, setQuiz] = useStoredState<CampusData['quiz']>(CAMPUS_KEYS.quiz, {}, parseQuizMap);
+  const [role, setRole] = useStoredState<CampusRole>('cent18_role', 'alumno', parseRole);
+  const [fichas, setFichas] = useStoredState<DeskFicha[]>('cent18_teacher_fichas', [], parseFichas);
+
+  const [completedDays, setCompletedDays] = useStoredState<number[]>(ORIENTATION_KEYS.days, [], numberList);
+  const [checkedQuestions, setCheckedQuestions] = useStoredState<number[]>(ORIENTATION_KEYS.questions, [], numberList);
+  const [decisionScores, setDecisionScores] = useStoredState<Record<string, number>>(ORIENTATION_KEYS.decision, {
+    interest: 5,
+    jobs: 4,
+    schedule: 4,
+    synergy: 5,
+    cost: 4,
+  });
+
+  const data: CampusData = { statuses, moments, aportes, quiz };
+  const actions: CampusActions = useMemo(
+    () => ({
+      setStatus: (id, status) => setStatuses((prev) => ({ ...prev, [id]: status })),
+      toggleMoment: (id, moment) => setMoments((prev) => toggleMoment(prev, id, moment)),
+      setAporte: (id, text) => setAportes((prev) => ({ ...prev, [id]: text.slice(0, 4000) })),
+      saveQuiz: (id, result) => setQuiz((prev) => ({ ...prev, [id]: result })),
+    }),
+    [setStatuses, setMoments, setAportes, setQuiz]
   );
-  const [completedDays, setCompletedDays] = useState<number[]>(() =>
-    loadJson<number[]>(STORAGE_KEYS.days, [])
-  );
-  const [checkedQuestions, setCheckedQuestions] = useState<number[]>(() =>
-    loadJson<number[]>(STORAGE_KEYS.questions, [])
-  );
-  const [decisionScores, setDecisionScores] = useState<Record<string, number>>(() =>
-    loadJson<Record<string, number>>(STORAGE_KEYS.decision, {
-      interest: 5,
-      jobs: 4,
-      schedule: 4,
-      synergy: 5,
-      cost: 4,
-    })
-  );
-  const [role, setRole] = useState<CampusRole>(() => parseRole(loadJson(STORAGE_KEYS.role, 'alumno')));
-  const [fichas, setFichas] = useState<DeskFicha[]>(() => parseFichas(loadJson(STORAGE_KEYS.fichas, [])));
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.explored, JSON.stringify(exploredIds));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [exploredIds]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.days, JSON.stringify(completedDays));
-    } catch {
-      // ignore
-    }
-  }, [completedDays]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.questions, JSON.stringify(checkedQuestions));
-    } catch {
-      // ignore
-    }
-  }, [checkedQuestions]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.decision, JSON.stringify(decisionScores));
-    } catch {
-      // ignore
-    }
-  }, [decisionScores]);
-
-  const handleToggleExplored = (id: string) => {
-    setExploredIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+  const openLab = (lab: LabAnchor) => {
+    window.location.hash = routeHref({ screen: 'laboratorios', param: lab });
   };
+  const toggle = (list: number[], n: number) => (list.includes(n) ? list.filter((x) => x !== n) : [...list, n]);
 
-  const handleToggleDay = (day: number) => {
-    setCompletedDays((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
-    );
-  };
-
-  const handleToggleQuestion = (idx: number) => {
-    setCheckedQuestions((prev) =>
-      prev.includes(idx) ? prev.filter((q) => q !== idx) : [...prev, idx]
-    );
-  };
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.role, role);
-    } catch {
-      // ignore
+  let screen;
+  switch (route.screen) {
+    case 'carrera':
+      screen = <CareerScreen data={data} actions={actions} />;
+      break;
+    case 'materia':
+      screen = <SubjectScreen id={route.param ?? ''} data={data} actions={actions} />;
+      break;
+    case 'laboratorios': {
+      const lab = (LAB_TABS.find((t) => t.id === route.param)?.id ?? 'ohm') as LabAnchor;
+      screen = <LaboratoriesSection activeLab={lab} onSelectLab={openLab} />;
+      break;
     }
-  }, [role]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.fichas, JSON.stringify(fichas));
-    } catch {
-      // ignore
+    case 'integrador': {
+      const y = Number(route.param);
+      const year: YearNumber = y === 2 || y === 3 ? y : 1;
+      screen = <IntegradorScreen year={year} data={data} actions={actions} />;
+      break;
     }
-  }, [fichas]);
-
-  const handleUpdateDecisionScore = (id: string, score: number) => {
-    setDecisionScores((prev) => ({ ...prev, [id]: score }));
-  };
-
-  const jumpToLab = (lab: LabAnchor) => {
-    setActiveLab(lab);
-    const el = document.getElementById('laboratorios');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const selectYearAndScroll = (year: YearNumber) => {
-    setSelectedYearFilter(year);
-    const el = document.getElementById('plan-estudio');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+    case 'progreso':
+      screen = <ProgressScreen data={data} actions={actions} onOpenLab={openLab} />;
+      break;
+    case 'orientacion':
+      screen = (
+        <>
+          <ScreenHeader kicker="Para ingresantes" title="Orientación">
+            Conocé la carrera por dentro en siete días, mirá cómo se ve el trabajo en gráficas y el contexto energético
+            de San Juan.
+          </ScreenHeader>
+          <SevenDayPlanAndDecision
+            completedDays={completedDays}
+            onToggleDay={(d) => setCompletedDays((p) => toggle(p, d))}
+            checkedQuestions={checkedQuestions}
+            onToggleQuestion={(q) => setCheckedQuestions((p) => toggle(p, q))}
+            decisionScores={decisionScores}
+            onUpdateDecisionScore={(id, score) => setDecisionScores((p) => ({ ...p, [id]: score }))}
+            onOpenLab={openLab}
+          />
+          <ChartsContextSection />
+          <SanJuanContextAndSources />
+        </>
+      );
+      break;
+    case 'mesa':
+      screen =
+        role === 'docente' ? (
+          <>
+            <ScreenHeader kicker="Rol docente" title="Mesa docente">
+              Fichas de Práctica Profesionalizante calificadas con la rúbrica de la cátedra. No es el acta del instituto.
+            </ScreenHeader>
+            <TeacherDesk fichas={fichas} onChange={setFichas} />
+          </>
+        ) : (
+          <ScreenHeader title="Mesa docente">Cambiá el rol a Docente para ver la mesa.</ScreenHeader>
+        );
+      break;
+    default:
+      screen = <HomeScreen data={data} actions={actions} />;
+  }
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-stone-900">
-      <Navbar onJumpToLab={jumpToLab} role={role} onRoleChange={setRole} />
-
-      <main>
-        <HeroSection
-          exploredCount={exploredIds.length}
-          totalSubjects={SUBJECTS.length}
-          onSelectYear={selectYearAndScroll}
-          onJumpToLabs={() => jumpToLab(activeLab)}
-        />
-
-        <CurriculumExplorer
-          selectedYearFilter={selectedYearFilter}
-          onYearFilterChange={setSelectedYearFilter}
-          exploredIds={exploredIds}
-          onToggleExplored={handleToggleExplored}
-          onOpenLab={jumpToLab}
-        />
-
-        <LaboratoriesSection activeLab={activeLab} onSelectLab={setActiveLab} />
-
-        {role === 'docente' && <TeacherDesk fichas={fichas} onChange={setFichas} />}
-
-        <ChartsContextSection />
-
-        <SevenDayPlanAndDecision
-          completedDays={completedDays}
-          onToggleDay={handleToggleDay}
-          checkedQuestions={checkedQuestions}
-          onToggleQuestion={handleToggleQuestion}
-          decisionScores={decisionScores}
-          onUpdateDecisionScore={handleUpdateDecisionScore}
-          onOpenLab={jumpToLab}
-        />
-
-        <SanJuanContextAndSources />
-      </main>
-    </div>
+    <CampusShell screen={route.screen} role={role} onRoleChange={setRole}>
+      {screen}
+    </CampusShell>
   );
 }

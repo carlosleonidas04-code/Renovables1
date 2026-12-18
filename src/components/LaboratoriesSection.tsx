@@ -19,7 +19,7 @@ interface LaboratoriesSectionProps {
   onSelectLab: (lab: LabAnchor) => void;
 }
 
-const LAB_TABS: { id: LabAnchor; label: string; yearNote: string }[] = [
+export const LAB_TABS: { id: LabAnchor; label: string; yearNote: string }[] = [
   { id: 'ohm', label: '1. Electrotecnia Integral (Tacca)', yearNote: '1° Año · 5 módulos' },
   { id: 'pv', label: '2. Solar FV Integral (Edita)', yearNote: '2° Año · 4 módulos' },
   { id: 'thermal', label: '3. Solar Térmica y Bioclimática', yearNote: '1°/3° Año' },
@@ -35,7 +35,7 @@ const LAB_TABS: { id: LabAnchor; label: string; yearNote: string }[] = [
   { id: 'practicum', label: '13. Prácticas PPI–III', yearNote: 'Rúbrica · corte 7' },
 ];
 
-function LabViewport({ activeLab }: { activeLab: LabAnchor }) {
+export function LabViewport({ activeLab }: { activeLab: LabAnchor }) {
   switch (activeLab) {
     case 'ohm':
       return <ElectrotecniaMasterModule />;

@@ -2,6 +2,10 @@
 
 Plataforma experimental de aprendizaje teórico-práctico, simuladores físicos interactivos, gráficas técnicas y guía de decisión en 7 días para la **Tecnicatura Superior en Gestión de Energías Renovables (C.E.N.T. N° 18, San Juan, Argentina)**.
 
+## Campus por pantallas
+
+La app es un campus de estudio: Inicio, Carrera, Materia, Laboratorios, Integrador, Progreso, Orientación y Mesa docente, con dirección propia por hash (`#materia/electrotecnia`). Cada materia se estudia en cuatro momentos (entender, practicar, comprobar, aplicar) y su aporte alimenta el integrador del año: relevamiento energético (1°), Proyecto integrador San Juan (2°) y auditoría, operación y negocio (3°). La cursada (estado de cada materia, momentos hechos, aportes y resultados de quiz) vive en este navegador, sin cuenta.
+
 ## Contenido principal
 
 - **Explorador de las 30 materias (1°, 2° y 3° Año)**: programa por unidades, conceptos nucleares, fórmulas aplicadas, bibliografía oficial, actividades cronometradas (30–120 min), autodiagnóstico y mapa de correlatividades. Cada materia con laboratorio abre la cátedra completa.
@@ -15,7 +19,6 @@ Plataforma experimental de aprendizaje teórico-práctico, simuladores físicos 
 - **Solar térmica y bioclimática (San Juan)**: altitud de mediodía, alero, pérdida de la envolvente y recta del colector, más el termotanque del laboratorio.
 - **Central FV + BESS (45 MW, referencia Caucete)**: banco LiFePO₄ (V·Ah·DoD) y recorte del modelo de planta. El despacho horario sigue en el laboratorio de la central.
 - **Recorrido**: las 13 cátedras muestran, en este navegador, cuántos bloques del programa ya se marcaron. No hay cuenta.
-- **Mesa docente**: en esta máquina se puede pasar a «Docente» y cargar hasta 8 fichas de PPI–III, sin nombre. No es un login y no es el acta del instituto.
 - **Mesa docente**: en esta máquina se puede pasar a «Docente» y cargar hasta 8 fichas de PPI–III, sin nombre. No es un login y no es el acta del instituto.
 - **Cátedra de Energía Eólica y Minihidráulica (BUN-CA / INTI)**: ley del cubo y Betz, recurso y emplazamiento, subsistemas y LCOE, manuales y examen.
 - **Cátedra de Dibujo Técnico (IRAM 4502–4576)**: formatos y líneas, vistas y cortes, acotación y GD&T, compendio y examen.
