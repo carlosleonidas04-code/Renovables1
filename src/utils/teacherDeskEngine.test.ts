@@ -8,6 +8,7 @@ import {
   nextFicha,
   parseFichas,
   parseRole,
+  removeFicha,
   upsertFicha,
 } from './teacherDeskEngine';
 
@@ -60,4 +61,13 @@ test('stored junk becomes a short list and the role defaults to alumno', () => {
   assert.equal(parseRole('docente'), 'docente');
   assert.equal(parseRole('admin'), 'alumno');
   assert.equal(parseRole(undefined), 'alumno');
+});
+
+test('al borrar una ficha, la próxima no repite un número en uso', () => {
+  let fichas = upsertFicha([], nextFicha([])!);
+  fichas = upsertFicha(fichas, nextFicha(fichas)!);
+  fichas = removeFicha(fichas, 'ficha-1');
+  const created = nextFicha(fichas)!;
+  assert.equal(created.id, 'ficha-1');
+  assert.equal(upsertFicha(fichas, created).length, 2);
 });

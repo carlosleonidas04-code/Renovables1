@@ -65,8 +65,11 @@ export function parseFichas(raw: unknown): DeskFicha[] {
 
 export function nextFicha(existing: DeskFicha[], level: PracticumLevel = 'ppi'): DeskFicha | null {
   if (existing.length >= MAX_FICHAS) return null;
+  const used = new Set(existing.map((ficha) => ficha.id));
+  let n = 1;
+  while (used.has(`ficha-${n}`)) n += 1;
   return sanitizeFicha({
-    id: `ficha-${existing.length + 1}`,
+    id: `ficha-${n}`,
     level,
     scores: emptyScores(level),
     note: '',

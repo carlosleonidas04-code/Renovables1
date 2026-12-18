@@ -1,10 +1,28 @@
 # ARQUITECTURA — C.E.N.T. 18 · Laboratorio de Energías Renovables
 
-> Docs rectora del proyecto. Estado al 2026-12-10: Fase 3 (mesa docente en esta máquina, sin cuenta).
+> Docs rectora del proyecto. Estado al 2026-12-18: Campus por pantallas, iteración 1 del plan de rediseño (después de la Fase 3, mesa docente).
 
 ## 1. Qué es
 
-SPA educativa sin backend: aprendizaje teórico-práctico para la Tecnicatura Superior en Gestión de Energías Renovables (C.E.N.T. N° 18, San Juan). Tres pilares: explorador de currícula (30 materias), cátedras experimentales con motor físico testeable, y laboratorios de tecnologías renovables, más un plan de decisión vocacional en 7 días.
+SPA educativa sin backend: aprendizaje teórico-práctico para la Tecnicatura Superior en Gestión de Energías Renovables (C.E.N.T. N° 18, San Juan). Desde la iteración 1 del rediseño es un **campus por pantallas** pensado para estudiar la carrera: el alumno marca el estado de cada materia, la recorre en cuatro momentos (entender, practicar, comprobar, aplicar) y su aporte alimenta el integrador del año. Los pilares de antes siguen: 30 materias, cátedras con motor físico testeable y el plan de 7 días (ahora en Orientación).
+
+## 1.1 Campus (iteración 1)
+
+| Pantalla | Hash | Componente | Qué hace |
+| --- | --- | --- | --- |
+| Shell | — | `screens/CampusShell` | barra lateral (escritorio) y barra inferior (celular), rol alumno/docente |
+| Inicio | `#inicio` | `screens/HomeScreen` | año actual, próximas acciones (`nextActions`), avance por año |
+| Carrera | `#carrera` | `screens/CareerScreen` | 30 materias por año y eje, estado, candado por correlativas |
+| Materia | `#materia/<id>` | `screens/SubjectScreen` | estado + ruta de 4 momentos; Practicar monta la cátedra (`LabViewport`), Comprobar usa `data/campusQuizzes.ts` con opciones mezcladas por semilla |
+| Laboratorios | `#laboratorios/<ancla>` | `LaboratoriesSection` | las 13 cátedras |
+| Integrador | `#integrador/<año>` | `screens/IntegradorScreen` | hitos de `data/integradores.ts`, aportes por materia, borrador copiable |
+| Progreso | `#progreso` | `screens/ProgressScreen` | materias por estado, en curso, quiz, módulos de cátedra |
+| Orientación | `#orientacion` | secciones de la portada anterior | plan de 7 días, gráficas, contexto San Juan |
+| Mesa docente | `#mesa` | `TeacherDesk` | solo con rol docente |
+
+Lógica pura y probada: `utils/studyPath.ts` (correlativas, momentos, próximas acciones, avance ponderado, mezcla por semilla) y `utils/campusRoute.ts` (rutas; las anclas viejas `#plan-estudio`, `#graficas`, etc. redirigen). Regla de cursada por defecto: correlativas **regularizadas** (supuesto a confirmar con el C.E.N.T. 18; `availability(..., 'aprobada')` la endurece). Cada materia aporta a exactamente un hito del integrador de su año (`integradores.test.ts`). `HeroSection`, `Navbar` y `CurriculumExplorer` quedan sin montar: se retiran o reaprovechan en la iteración 3.
+
+Plan completo (4 iteraciones): integradores completos con entregable imprimible (2), estudio y repaso con banco espaciado y guías para materias sin cátedra (3), docencia, exportes, accesibilidad y rendimiento (4).
 
 ## 2. Mapa de módulos
 
@@ -35,7 +53,7 @@ SPA educativa sin backend: aprendizaje teórico-práctico para la Tecnicatura Su
 
 ## 3. Motores físicos
 
-Regla de diseño: la física y las reglas de oficio viven en TS puro testeable; la UI solo presenta. Tests con `node:test` vía `tsx --test` (script `npm test`: 16 suites).
+Regla de diseño: la física y las reglas de oficio viven en TS puro testeable; la UI solo presenta. Tests con `node:test` vía `tsx --test` (script `npm test`: 18 suites, 92 pruebas).
 
 | Motor | Suite | Dominio |
 | --- | --- | --- |
@@ -62,6 +80,7 @@ Datos de cátedra (programa, casos, quiz, sin el PDF): los libros ya citados, m�
 ## 4. Estado y persistencia
 
 - Estado global en `App.tsx`; persistencia en `localStorage` (sin backend y sin login):
+  - Campus: `cent18_subject_status`, `cent18_study_moments`, `cent18_integrador_aportes`, `cent18_quiz_results` (y `cent18_role` / `cent18_teacher_fichas` de la mesa). Se leen con `hooks/useStoredState`, tolerante a datos corruptos y a texto plano viejo.
   - `cent18_explored_subjects`, `cent18_completed_days`, `cent18_checked_questions`, `cent18_decision_scores`.
 - El explorador guarda pasos de actividad y autodiagnóstico (`cent18_year1_trial_steps`, `cent18_year1_selfcheck`).
 - Cada examen guarda su checklist (`cent18_tacca_chapters_done`, `cent18_edita_solar_chapters_done`, `cent18_wind_modules_done`, `cent18-drawing-completed-modules`, `cent18_ure_audit_modules_done`, `cent18_biomass_modules_done`, `cent18_installations_modules_done`, `cent18_legal_modules_done`, `cent18_domotics_modules_done`, `cent18_safety_modules_done`, `cent18_practicum_modules_done`, `cent18_thermal_modules_done`, `cent18_bess_modules_done`).
@@ -79,7 +98,7 @@ Datos de cátedra (programa, casos, quiz, sin el PDF): los libros ya citados, m�
 ## 6. Build y CI
 
 - Dev: `npm run dev` (puerto 3000). Verificación: `npm run lint` (`tsc --noEmit`). Producción: `npm run build`.
-- CI en GitHub Actions: job `build` (install → lint → build) y job `test` (install → `npm test`, ahora 16 suites). El comentario de `ci.yml` quedó en 15 suites / 77 tras #16; este cambio no edita el workflow. El job corre `npm test`. El repo no tiene lockfile: el install usa `--legacy-peer-deps`.
+- CI en GitHub Actions: job `build` (install → lint → build) y job `test` (install → `npm test`, ahora 18 suites). El comentario de `ci.yml` quedó en 15 suites / 77 tras #16; este cambio no edita el workflow. El job corre `npm test`. El repo no tiene lockfile: el install usa `--legacy-peer-deps`.
 - `vite.config.ts` copia `src/assets` a `dist` en el build si existe (soporte de URLs raíz-relativas): cubre las ilustraciones editoriales.
 
 ## 7. Fuera de esta fase
